@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>PharmaLens - AI Business Analyst</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline": "#76777d",
+                        "inverse-primary": "#bec6e0",
+                        "on-tertiary-fixed": "#00201d",
+                        "secondary-fixed-dim": "#89ceff",
+                        "on-surface": "#191c1d",
+                        "surface-container-highest": "#e1e3e4",
+                        "primary-fixed-dim": "#bec6e0",
+                        "primary-fixed": "#dae2fd",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "secondary-container": "#39b8fd",
+                        "on-tertiary": "#ffffff",
+                        "primary-container": "#131b2e",
+                        "on-background": "#191c1d",
+                        "on-primary-container": "#7c839b",
+                        "secondary": "#006591",
+                        "on-secondary-fixed-variant": "#004c6e",
+                        "background": "#f8f9fa",
+                        "surface-variant": "#e1e3e4",
+                        "error-container": "#ffdad6",
+                        "tertiary-fixed-dim": "#6bd8cb",
+                        "tertiary-container": "#00201d",
+                        "surface-tint": "#565e74",
+                        "on-primary-fixed": "#131b2e",
+                        "on-secondary-container": "#004666",
+                        "outline-variant": "#c6c6cd",
+                        "on-tertiary-container": "#0c9488",
+                        "on-secondary": "#ffffff",
+                        "surface-bright": "#f8f9fa",
+                        "inverse-surface": "#2e3132",
+                        "secondary-fixed": "#c9e6ff",
+                        "primary": "#000000",
+                        "on-surface-variant": "#45464d",
+                        "surface-container-low": "#f3f4f5",
+                        "surface-container-high": "#e7e8e9",
+                        "tertiary": "#000000",
+                        "on-error": "#ffffff",
+                        "inverse-on-surface": "#f0f1f2",
+                        "on-error-container": "#93000a",
+                        "on-secondary-fixed": "#001e2f",
+                        "surface-container": "#edeeef",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed": "#89f5e7",
+                        "on-primary-fixed-variant": "#3f465c",
+                        "on-tertiary-fixed-variant": "#005049",
+                        "surface": "#f8f9fa",
+                        "surface-dim": "#d9dadb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "sidebar-collapsed": "80px",
+                        "container-padding": "24px",
+                        "gutter": "16px",
+                        "sidebar-width": "260px",
+                        "base": "4px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Geist"],
+                        "headline-md": ["Geist"],
+                        "label-caps": ["Geist"],
+                        "body-lg": ["Geist"],
+                        "body-sm": ["Geist"],
+                        "headline-lg": ["Geist"],
+                        "data-mono": ["JetBrains Mono"],
+                        "headline-lg-mobile": ["Geist"],
+                        "body-md": ["Geist"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "data-mono": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            min-height: max(884px, 100dvh);
+            background-color: #F9FAFB;
+        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased min-h-screen flex flex-col md:flex-row overflow-hidden">
+
+    <!-- NavigationDrawer (Desktop) -->
+    <nav class="hidden lg:flex flex-col h-full overflow-y-auto bg-surface dark:bg-inverse-surface border-r border-outline-variant dark:border-outline h-full w-sidebar-width fixed left-0 top-0 z-40">
+        <div class="px-container-padding py-6">
+            <div class="flex items-center gap-4 left_align">
+                <img class="w-10 h-10 rounded-full object-cover border border-outline-variant" alt="Abhijeet Admin Avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXaMtycmC8sl_LGbzYaoNZJpCvSOcU2q11m8jeZLA1wtXn3-sI26x6q0ilRqt55A_hYQWeuPQNyi6_4Z1KRftVYqkt90LrTlcJHy40Ph-3P9dgc7aqo1mChRZgQLO8FoZPepfsolj7w7qo6Ng6harrfaiBVsgYLS7HrmHZOmaQ08aUdjMgsCeD39XhlqVmUF9CEjY3JVQ3O0GTinc3o2Yd3XLySsGycC3lWcwKjFQb5RjaDOWJ2hNf"/>
+                <div>
+                    <div class="text-body-sm font-body-sm font-bold text-primary dark:text-inverse-primary">Abhijeet</div>
+                    <div class="text-label-caps font-label-caps text-on-surface-variant">Pharmacy Admin</div>
+                </div>
+            </div>
+        </div>
+        <div class="flex flex-col gap-1 px-3 pb-6">
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="index.html">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span class="text-label-caps font-label-caps">Dashboard</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="medicines.html">
+                <span class="material-symbols-outlined">medication</span>
+                <span class="text-label-caps font-label-caps">Medicines</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="inventory.html">
+                <span class="material-symbols-outlined">inventory_2</span>
+                <span class="text-label-caps font-label-caps">Inventory</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="sales.html">
+                <span class="material-symbols-outlined">payments</span>
+                <span class="text-label-caps font-label-caps">Sales</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="billing.html">
+                <span class="material-symbols-outlined">receipt_long</span>
+                <span class="text-label-caps font-label-caps">Billing</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="analytics.html">
+                <span class="material-symbols-outlined">analytics</span>
+                <span class="text-label-caps font-label-caps">Analytics</span>
+            </a>
+            <div class="h-px w-full bg-outline-variant my-2"></div>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="expiry.html">
+                <span class="material-symbols-outlined">event_busy</span>
+                <span class="text-label-caps font-label-caps">Expiry Management</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="alerts.html">
+                <span class="material-symbols-outlined">notifications_active</span>
+                <span class="text-label-caps font-label-caps">Alerts</span>
+            </a>
+            <a class="border-l-2 border-secondary text-secondary font-bold bg-secondary-container/10 flex items-center gap-3 px-4 py-3 rounded-r-lg transition-all duration-200 ease-in-out" href="ai-analyst.html">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">psychology</span>
+                <span class="text-label-caps font-label-caps">AI Business Analyst</span>
+            </a>
+            <div class="mt-auto pt-4 border-t border-outline-variant">
+                <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="settings.html">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span class="text-label-caps font-label-caps">Settings</span>
+                </a>
+                <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="#">
+                    <span class="material-symbols-outlined">help</span>
+                    <span class="text-label-caps font-label-caps">Help</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 lg:ml-sidebar-width pt-16 md:pt-0 pb-36 lg:pb-36 flex flex-col h-screen overflow-hidden relative">
+        <!-- TopAppBar (Mobile & Header title) -->
+        <header class="fixed top-0 w-full lg:w-[calc(100%-260px)] lg:left-[260px] z-30 flex items-center justify-between px-container-padding h-16 bg-surface border-b border-outline-variant transition-colors">
+            <div class="flex items-center gap-4">
+                <span class="material-symbols-outlined lg:hidden text-primary cursor-pointer">menu</span>
+                <span class="text-headline-md font-headline-md font-bold text-primary hidden md:block">AI Business Analyst</span>
+                <span class="text-headline-md font-headline-md font-bold text-primary md:hidden">AI Analyst</span>
+            </div>
+            <button class="text-on-surface-variant hover:bg-surface-container p-2 rounded-full transition-colors" onclick="location.href='alerts.html'">
+                <span class="material-symbols-outlined">notifications</span>
+            </button>
+        </header>
+
+        <!-- Chat Canvas -->
+        <div id="chatCanvas" class="flex-1 overflow-y-auto p-container-padding bg-surface-container-lowest mt-16 pb-20">
+            <div class="max-w-4xl mx-auto space-y-8 pb-10">
+                <!-- Initial Suggestions -->
+                <div class="flex flex-wrap gap-3 justify-center mb-12" id="suggestionsBox">
+                    <button class="px-4 py-2 rounded-full border border-outline-variant bg-surface text-body-sm font-body-sm text-on-surface hover:bg-surface-container-low hover:border-secondary transition-all shadow-sm cursor-pointer" onclick="PharmaLens.AiAnalyst.askSuggestion('Why did sales decrease last week?')">
+                        Why did sales decrease last week?
+                    </button>
+                    <button class="px-4 py-2 rounded-full border border-outline-variant bg-surface text-body-sm font-body-sm text-on-surface hover:bg-surface-container-low hover:border-secondary transition-all shadow-sm cursor-pointer" onclick="PharmaLens.AiAnalyst.askSuggestion('What should I reorder today?')">
+                        What should I reorder today?
+                    </button>
+                    <button class="px-4 py-2 rounded-full border border-outline-variant bg-surface text-body-sm font-body-sm text-on-surface hover:bg-surface-container-low hover:border-secondary transition-all shadow-sm cursor-pointer" onclick="PharmaLens.AiAnalyst.askSuggestion('Identify fast-moving inventory')">
+                        Identify fast-moving inventory
+                    </button>
+                </div>
+
+                <!-- Chat Feed -->
+                <div class="space-y-8" id="chatFeed">
+                    <!-- User Message -->
+                    <div class="flex justify-end">
+                        <div class="bg-primary text-on-primary rounded-2xl rounded-tr-none p-4 max-w-[80%] shadow-md">
+                            <p class="text-body-md font-body-md text-white">Why did sales decrease in the cardiac category last week?</p>
+                        </div>
+                    </div>
+                    <!-- AI Response -->
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-full bg-secondary-container/20 flex items-center justify-center shrink-0 border border-secondary/30 text-secondary">
+                            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">psychology</span>
+                        </div>
+                        <div class="flex-1 space-y-6">
+                            <p class="text-body-md font-body-md text-on-surface leading-relaxed">
+                                Sales in the cardiac category decreased by <span class="font-bold text-error">12%</span> last week compared to the previous week. I've analyzed your inventory and pricing data to identify the primary causes.
+                            </p>
+                            <!-- Bento Grid Analysis Blocks -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <!-- Data Card -->
+                                <div class="bg-surface border border-outline-variant rounded-xl p-5 shadow-[0px_4px_12px_rgba(15,23,42,0.04)] relative overflow-hidden group">
+                                    <div class="flex items-center gap-2 mb-3">
+                                        <span class="material-symbols-outlined text-primary-container">bar_chart</span>
+                                        <h4 class="text-label-caps font-label-caps text-on-surface-variant">DATA</h4>
+                                    </div>
+                                    <p class="text-body-sm font-body-sm text-on-surface mb-2">Stockout event on key SKU:</p>
+                                    <p class="text-data-mono font-data-mono font-semibold text-primary mb-1">Atenolol 50mg</p>
+                                    <p class="text-body-sm font-body-sm text-on-surface-variant">Out of stock for 3.5 days.</p>
+                                </div>
+                                <!-- Insight Card -->
+                                <div class="bg-surface border border-outline-variant rounded-xl p-5 shadow-[0px_4px_12px_rgba(15,23,42,0.04)] relative overflow-hidden group">
+                                    <div class="flex items-center gap-2 mb-3">
+                                        <span class="material-symbols-outlined text-secondary">lightbulb</span>
+                                        <h4 class="text-label-caps font-label-caps text-on-surface-variant">INSIGHT</h4>
+                                    </div>
+                                    <p class="text-body-sm font-body-sm text-on-surface">
+                                        The absence of Atenolol 50mg directly caused an estimated <strong>₹4,200</strong> loss in potential sales. Competitor pricing locally also dropped slightly for alternatives.
+                                    </p>
+                                </div>
+                                <!-- Actionable Recommendation Card -->
+                                <div class="bg-[#0c9488]/10 border border-[#0c9488]/30 rounded-xl p-5 shadow-[0px_4px_12px_rgba(15,23,42,0.04)] relative overflow-hidden">
+                                    <div class="flex items-center gap-2 mb-3">
+                                        <span class="material-symbols-outlined text-on-tertiary-container">check_circle</span>
+                                        <h4 class="text-label-caps font-label-caps text-on-tertiary-container">ACTION</h4>
+                                    </div>
+                                    <p class="text-body-sm font-body-sm text-on-surface mb-4">
+                                        Reorder Atenolol immediately and set a higher reorder point alert.
+                                    </p>
+                                    <button class="w-full bg-[#0F172A] text-white text-label-caps font-label-caps py-2 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer" onclick="location.href='inventory.html'">
+                                        Draft Purchase Order
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Area (Fixed Bottom within Main Content) -->
+        <div class="absolute bottom-16 lg:bottom-0 left-0 right-0 p-container-padding bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest to-transparent pb-8 lg:pb-6 z-20">
+            <div class="max-w-4xl mx-auto relative group">
+                <input id="chatInput" class="w-full bg-surface border border-outline-variant rounded-full py-4 pl-6 pr-16 text-body-md font-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary/50 shadow-sm transition-all duration-200" placeholder="Ask a question about sales, inventory, or trends..." type="text" onkeydown="PharmaLens.AiAnalyst.handleKeydown(event)"/>
+                <button class="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center hover:bg-slate-800 transition-colors shadow-md cursor-pointer" onclick="PharmaLens.AiAnalyst.sendMessage()">
+                    <span class="material-symbols-outlined">arrow_upward</span>
+                </button>
+            </div>
+            <p class="text-center text-[10px] font-label-caps text-outline mt-2 tracking-wide">PharmaLens AI can make mistakes. Verify critical business data.</p>
+        </div>
+    </main>
+
+    <!-- BottomNavBar (Mobile) -->
+    <nav class="lg:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-16 px-2 bg-surface dark:bg-inverse-surface border-t border-outline-variant dark:border-outline shadow-sm rounded-t-xl">
+        <a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-high transition-colors p-2 rounded-lg" href="index.html">
+            <span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+            <span class="text-[10px] font-label-caps mt-1">Dashboard</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-high transition-colors p-2 rounded-lg" href="medicines.html">
+            <span class="material-symbols-outlined" data-icon="medication">medication</span>
+            <span class="text-[10px] font-label-caps mt-1">Medicines</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-high transition-colors p-2 rounded-lg" href="sales.html">
+            <span class="material-symbols-outlined" data-icon="payments">payments</span>
+            <span class="text-[10px] font-label-caps mt-1">Sales</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-high transition-colors p-2 rounded-lg" href="billing.html">
+            <span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+            <span class="text-[10px] font-label-caps mt-1">Billing</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-secondary bg-secondary-container rounded-full px-4 py-1.5 active:scale-90 duration-150 relative -top-2 border-2 border-surface" href="ai-analyst.html">
+            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">psychology</span>
+            <span class="text-[10px] font-label-caps mt-0.5 font-bold">Analyst</span>
+        </a>
+    </nav>
+
+    <!-- Mock Data & AI Analyst Controller Scripts -->
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/ai-analyst.js"></script>
+</body>
+</html>

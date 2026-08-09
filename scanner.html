@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>PharmaLens - Medicine Scanner</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline": "#76777d",
+                        "inverse-primary": "#bec6e0",
+                        "on-tertiary-fixed": "#00201d",
+                        "secondary-fixed-dim": "#89ceff",
+                        "on-surface": "#191c1d",
+                        "surface-container-highest": "#e1e3e4",
+                        "primary-fixed-dim": "#bec6e0",
+                        "primary-fixed": "#dae2fd",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "secondary-container": "#39b8fd",
+                        "on-tertiary": "#ffffff",
+                        "primary-container": "#131b2e",
+                        "on-background": "#191c1d",
+                        "on-primary-container": "#7c839b",
+                        "secondary": "#006591",
+                        "on-secondary-fixed-variant": "#004c6e",
+                        "background": "#f8f9fa",
+                        "surface-variant": "#e1e3e4",
+                        "error-container": "#ffdad6",
+                        "tertiary-fixed-dim": "#6bd8cb",
+                        "tertiary-container": "#00201d",
+                        "surface-tint": "#565e74",
+                        "on-primary-fixed": "#131b2e",
+                        "on-secondary-container": "#004666",
+                        "outline-variant": "#c6c6cd",
+                        "on-tertiary-container": "#0c9488",
+                        "on-secondary": "#ffffff",
+                        "surface-bright": "#f8f9fa",
+                        "inverse-surface": "#2e3132",
+                        "secondary-fixed": "#c9e6ff",
+                        "primary": "#000000",
+                        "on-surface-variant": "#45464d",
+                        "surface-container-low": "#f3f4f5",
+                        "surface-container-high": "#e7e8e9",
+                        "tertiary": "#000000",
+                        "on-error": "#ffffff",
+                        "inverse-on-surface": "#f0f1f2",
+                        "on-error-container": "#93000a",
+                        "on-secondary-fixed": "#001e2f",
+                        "surface-container": "#edeeef",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed": "#89f5e7",
+                        "on-primary-fixed-variant": "#3f465c",
+                        "on-tertiary-fixed-variant": "#005049",
+                        "surface": "#f8f9fa",
+                        "surface-dim": "#d9dadb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "sidebar-collapsed": "80px",
+                        "container-padding": "24px",
+                        "gutter": "16px",
+                        "sidebar-width": "260px",
+                        "base": "4px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Geist"],
+                        "headline-md": ["Geist"],
+                        "label-caps": ["Geist"],
+                        "body-lg": ["Geist"],
+                        "body-sm": ["Geist"],
+                        "headline-lg": ["Geist"],
+                        "data-mono": ["JetBrains Mono"],
+                        "headline-lg-mobile": ["Geist"],
+                        "body-md": ["Geist"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "data-mono": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body { background-color: #F9FAFB; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #E2E8F0; border-radius: 9999px; }
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col lg:flex-row bg-background text-on-background">
+
+    <!-- NavigationDrawer (Desktop) -->
+    <nav class="hidden lg:flex flex-col h-full overflow-y-auto bg-surface dark:bg-inverse-surface border-r border-outline-variant dark:border-outline h-full w-sidebar-width fixed left-0 top-0 z-40">
+        <div class="px-container-padding py-6">
+            <div class="flex items-center gap-4 left_align">
+                <img class="w-10 h-10 rounded-full object-cover border border-outline-variant" alt="Abhijeet Admin Avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXaMtycmC8sl_LGbzYaoNZJpCvSOcU2q11m8jeZLA1wtXn3-sI26x6q0ilRqt55A_hYQWeuPQNyi6_4Z1KRftVYqkt90LrTlcJHy40Ph-3P9dgc7aqo1mChRZgQLO8FoZPepfsolj7w7qo6Ng6harrfaiBVsgYLS7HrmHZOmaQ08aUdjMgsCeD39XhlqVmUF9CEjY3JVQ3O0GTinc3o2Yd3XLySsGycC3lWcwKjFQb5RjaDOWJ2hNf"/>
+                <div>
+                    <div class="text-body-sm font-body-sm font-bold text-primary dark:text-inverse-primary">Abhijeet</div>
+                    <div class="text-label-caps font-label-caps text-on-surface-variant">Pharmacy Admin</div>
+                </div>
+            </div>
+        </div>
+        <div class="flex flex-col gap-1 px-3 pb-6">
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="index.html">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span class="text-label-caps font-label-caps">Dashboard</span>
+            </a>
+            <a class="border-l-2 border-secondary text-secondary font-bold bg-secondary-container/10 flex items-center gap-3 px-4 py-3 transition-all duration-200 ease-in-out rounded-r-lg" href="medicines.html">
+                <span class="material-symbols-outlined">medication</span>
+                <span class="text-label-caps font-label-caps">Medicines</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="inventory.html">
+                <span class="material-symbols-outlined">inventory_2</span>
+                <span class="text-label-caps font-label-caps">Inventory</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="sales.html">
+                <span class="material-symbols-outlined">payments</span>
+                <span class="text-label-caps font-label-caps">Sales</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="billing.html">
+                <span class="material-symbols-outlined">receipt_long</span>
+                <span class="text-label-caps font-label-caps">Billing</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="analytics.html">
+                <span class="material-symbols-outlined">analytics</span>
+                <span class="text-label-caps font-label-caps">Analytics</span>
+            </a>
+            <div class="h-px w-full bg-outline-variant my-2"></div>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="expiry.html">
+                <span class="material-symbols-outlined">event_busy</span>
+                <span class="text-label-caps font-label-caps">Expiry Management</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="alerts.html">
+                <span class="material-symbols-outlined">notifications_active</span>
+                <span class="text-label-caps font-label-caps">Alerts</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="ai-analyst.html">
+                <span class="material-symbols-outlined">psychology</span>
+                <span class="text-label-caps font-label-caps">AI Business Analyst</span>
+            </a>
+            <div class="mt-auto pt-4 border-t border-outline-variant">
+                <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="settings.html">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span class="text-label-caps font-label-caps">Settings</span>
+                </a>
+                <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="#">
+                    <span class="material-symbols-outlined">help</span>
+                    <span class="text-label-caps font-label-caps">Help</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- TopAppBar -->
+    <header class="fixed top-0 w-full lg:w-[calc(100%-260px)] lg:left-[260px] z-40 flex items-center justify-between px-container-padding h-16 bg-surface border-b border-outline-variant transition-colors">
+        <div class="flex items-center gap-4">
+            <span class="material-symbols-outlined lg:hidden text-primary cursor-pointer">menu</span>
+            <h1 class="font-headline-lg text-headline-md font-bold text-primary hidden md:block">PharmaLens</h1>
+            <h1 class="font-headline-lg-mobile text-headline-md font-bold text-primary md:hidden">Scanner</h1>
+        </div>
+        <div class="flex items-center gap-4">
+            <button aria-label="Notifications" class="p-2 rounded-full hover:bg-surface-container text-on-surface-variant transition-colors" onclick="location.href='alerts.html'">
+                <span class="material-symbols-outlined">notifications</span>
+            </button>
+            <div class="w-8 h-8 rounded-full bg-surface-container-highest border border-outline-variant overflow-hidden md:hidden">
+                <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXaMtycmC8sl_LGbzYaoNZJpCvSOcU2q11m8jeZLA1wtXn3-sI26x6q0ilRqt55A_hYQWeuPQNyi6_4Z1KRftVYqkt90LrTlcJHy40Ph-3P9dgc7aqo1mChRZgQLO8FoZPepfsolj7w7qo6Ng6harrfaiBVsgYLS7HrmHZOmaQ08aUdjMgsCeD39XhlqVmUF9CEjY3JVQ3O0GTinc3o2Yd3XLySsGycC3lWcwKjFQb5RjaDOWJ2hNf" alt="Abhijeet Avatar"/>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 lg:ml-sidebar-width pt-20 p-container-padding overflow-y-auto pb-24">
+        <div class="max-w-6xl mx-auto space-y-6">
+            <!-- Page Header -->
+            <div>
+                <h1 class="font-headline-lg text-headline-lg text-primary hidden md:block">Medicine Scanner</h1>
+                <h1 class="font-headline-lg-mobile text-headline-lg-mobile text-primary md:hidden">Medicine Scanner</h1>
+                <p class="font-body-md text-body-md text-on-surface-variant mt-1">Upload or scan medicine packaging for automated data extraction.</p>
+            </div>
+
+            <!-- Phase 2: OCR Results (Active View) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-pulse-once">
+                <!-- Left Column: Image Preview -->
+                <div class="lg:col-span-5 flex flex-col gap-4">
+                    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden relative">
+                        <div class="bg-surface-container-high px-4 py-2 flex justify-between items-center border-b border-outline-variant">
+                            <span class="font-label-caps text-label-caps text-on-surface-variant">Source Image</span>
+                            <span id="scanStatus" class="font-label-caps text-label-caps text-secondary flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[16px] animate-spin">sync</span> Scanning...
+                            </span>
+                        </div>
+                        <div class="p-4 bg-surface-container-low h-[400px] flex items-center justify-center relative">
+                            <!-- Placeholder for scanned image -->
+                            <img id="medImage" class="max-h-full max-w-full object-contain rounded border border-outline-variant shadow-sm filter blur-sm transition-all duration-1000" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA3xsXpuJTGCCNQwmxJ3ZJ-2ugaYaVvBR_cl9yuOCbd4h9OaihT00YxGH01MIFUZvqT_lNdsQl4P-gMQVlT8drTDEh1qt-BgYhSROdPZiW_FKId96hT7sIc0TpdTuQXhJKjEb_VzPWOasHImnKFYKBmpooL4GtkMzNZ6SNYnthbm4Xp73AewbhcKNZ4fJVZm-Ny2al-ARH0wcKQX_4nyIKvbz0nPmS7OOZqMsqHcRZcOY8cqT9ugUPe" alt="Paracetamol pack"/>
+                            <!-- Scanning Laser Animation Line -->
+                            <div id="laserLine" class="absolute left-0 top-0 w-full h-1 bg-secondary shadow-[0_0_8px_#0ea5e9] animate-bounce pointer-events-none"></div>
+                        </div>
+                        <!-- Overlay bounding boxes for OCR (Decorative) -->
+                        <div id="ocrBox1" class="hidden absolute top-[20%] left-[25%] w-[50%] h-[15%] border-2 border-[#0EA5E9] bg-[#0EA5E9]/10 rounded pointer-events-none transition-opacity duration-500"></div>
+                        <div id="ocrBox2" class="hidden absolute top-[40%] left-[30%] w-[30%] h-[10%] border-2 border-[#0EA5E9] bg-[#0EA5E9]/10 rounded pointer-events-none transition-opacity duration-500"></div>
+                    </div>
+                    <button class="bg-surface border border-outline-variant text-primary px-6 py-3 rounded-lg font-label-caps text-label-caps flex items-center justify-center gap-2 hover:bg-surface-container-low transition-colors w-full" onclick="PharmaLens.Scanner.triggerScan()">
+                        <span class="material-symbols-outlined text-[18px]">restart_alt</span> Scan Again
+                    </button>
+                </div>
+
+                <!-- Right Column: Extracted Data -->
+                <div class="lg:col-span-7 flex flex-col gap-6">
+                    <!-- Warning Banner -->
+                    <div class="bg-error-container/20 border border-error/20 rounded-xl p-4 flex items-start gap-3">
+                        <span class="material-symbols-outlined text-error mt-0.5">warning</span>
+                        <div>
+                            <h3 class="font-body-sm text-body-sm font-semibold text-primary">Please verify extracted information before saving.</h3>
+                            <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">OCR extraction may occasionally misread characters, especially on damaged or curved packaging.</p>
+                        </div>
+                    </div>
+
+                    <!-- Data Fields Form -->
+                    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 relative">
+                        <!-- Loading Overlay -->
+                        <div id="loadingOverlay" class="absolute inset-0 bg-surface-container-lowest/80 flex items-center justify-center rounded-xl z-10 transition-opacity duration-300">
+                            <div class="flex flex-col items-center gap-2">
+                                <span class="material-symbols-outlined text-4xl animate-spin text-secondary">psychology</span>
+                                <div class="text-body-sm font-semibold text-primary">AI extracting medicine details...</div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="font-headline-md text-headline-md text-primary">Extracted Information</h2>
+                            <button class="text-secondary font-label-caps text-label-caps flex items-center gap-1 hover:underline">
+                                <span class="material-symbols-outlined text-[16px]">edit</span> Edit Fields
+                            </button>
+                        </div>
+                        <div class="space-y-5">
+                            <!-- Field: Medicine Name -->
+                            <div>
+                                <label class="block font-label-caps text-label-caps text-on-surface-variant mb-1">Medicine Name</label>
+                                <div class="relative">
+                                    <input id="ocrMedName" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2 font-body-md text-body-md text-primary focus:border-[#0EA5E9] focus:ring-2 focus:ring-[#0EA5E9]/20 outline-none transition-all" type="text" value=""/>
+                                    <div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 bg-surface-container-low px-2 py-0.5 rounded text-xs font-data-mono text-[#0D9488] border border-[#0D9488]/20">
+                                        <span class="material-symbols-outlined text-[12px]">verified</span> <span class="confValue">--</span>% conf.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <!-- Field: Strength -->
+                                <div>
+                                    <label class="block font-label-caps text-label-caps text-on-surface-variant mb-1">Strength</label>
+                                    <div class="relative">
+                                        <input id="ocrStrength" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2 font-body-md text-body-md text-primary focus:border-[#0EA5E9] focus:ring-2 focus:ring-[#0EA5E9]/20 outline-none transition-all" type="text" value=""/>
+                                        <div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 bg-surface-container-low px-2 py-0.5 rounded text-xs font-data-mono text-[#0D9488] border border-[#0D9488]/20">
+                                            99% conf.
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Field: Form -->
+                                <div>
+                                    <label class="block font-label-caps text-label-caps text-on-surface-variant mb-1">Form</label>
+                                    <div class="relative">
+                                        <select id="ocrForm" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2 font-body-md text-body-md text-primary focus:border-[#0EA5E9] focus:ring-2 focus:ring-[#0EA5E9]/20 outline-none transition-all appearance-none">
+                                            <option>Tablet</option>
+                                            <option>Capsule</option>
+                                            <option>Syrup</option>
+                                        </select>
+                                        <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">expand_more</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <!-- Field: Batch Number -->
+                                <div>
+                                    <label class="block font-label-caps text-label-caps text-on-surface-variant mb-1">Batch Number</label>
+                                    <div class="relative">
+                                        <input id="ocrBatch" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2 font-data-mono text-data-mono text-primary focus:border-[#0EA5E9] focus:ring-2 focus:ring-[#0EA5E9]/20 outline-none transition-all" type="text" value=""/>
+                                        <div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 bg-surface-container-low px-2 py-0.5 rounded text-xs font-data-mono text-[#F59E0B] border border-[#F59E0B]/20">
+                                            85% conf.
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Field: Expiry Date -->
+                                <div>
+                                    <label class="block font-label-caps text-label-caps text-on-surface-variant mb-1">Expiry Date</label>
+                                    <div class="relative">
+                                        <input id="ocrExpiry" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2 font-data-mono text-data-mono text-primary focus:border-[#0EA5E9] focus:ring-2 focus:ring-[#0EA5E9]/20 outline-none transition-all" type="text" value=""/>
+                                        <div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 bg-surface-container-low px-2 py-0.5 rounded text-xs font-data-mono text-[#0D9488] border border-[#0D9488]/20">
+                                            92% conf.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Field: Manufacturer -->
+                            <div>
+                                <label class="block font-label-caps text-label-caps text-on-surface-variant mb-1">Manufacturer</label>
+                                <div class="relative">
+                                    <input id="ocrMfg" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2 font-body-md text-body-md text-primary focus:border-[#0EA5E9] focus:ring-2 focus:ring-[#0EA5E9]/20 outline-none transition-all" type="text" value=""/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Action Buttons -->
+                    <div class="flex justify-end gap-4 mt-auto pt-4 border-t border-outline-variant/30">
+                        <button class="bg-transparent border border-outline-variant text-[#0F172A] px-6 py-2.5 rounded-lg font-label-caps text-label-caps hover:bg-surface-container-low transition-colors" onclick="location.href='medicines.html'">
+                            Cancel
+                        </button>
+                        <button class="bg-[#0F172A] text-white px-8 py-2.5 rounded-lg font-label-caps text-label-caps flex items-center gap-2 hover:bg-[#1e293b] transition-colors shadow-sm" onclick="PharmaLens.Scanner.confirmScanAndProceed()">
+                            Confirm &amp; Add <span class="material-symbols-outlined text-[18px]">add_circle</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- BottomNavBar (Mobile) -->
+    <nav class="lg:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-16 px-2 bg-surface border-t border-outline-variant shadow-sm rounded-t-xl">
+        <a class="flex flex-col items-center justify-center text-on-surface-variant w-16" href="index.html">
+            <span class="material-symbols-outlined mb-1">dashboard</span>
+            <span class="font-label-caps text-[10px]">Dashboard</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-secondary bg-secondary-container rounded-full px-3 py-1 w-16 scale-90 transition-transform" href="medicines.html">
+            <span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">medication</span>
+            <span class="font-label-caps text-[10px]">Medicines</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-on-surface-variant w-16" href="sales.html">
+            <span class="material-symbols-outlined mb-1">payments</span>
+            <span class="font-label-caps text-[10px]">Sales</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-on-surface-variant w-16" href="billing.html">
+            <span class="material-symbols-outlined mb-1">receipt_long</span>
+            <span class="font-label-caps text-[10px]">Billing</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-on-surface-variant w-16" href="analytics.html">
+            <span class="material-symbols-outlined mb-1">analytics</span>
+            <span class="font-label-caps text-[10px]">Analytics</span>
+        </a>
+    </nav>
+
+    <!-- Mock Data & Scanner Controller Scripts -->
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/scanner.js"></script>
+</body>
+</html>
