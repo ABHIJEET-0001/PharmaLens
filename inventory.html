@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>PharmaLens - Inventory Management</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline": "#76777d",
+                        "inverse-primary": "#bec6e0",
+                        "on-tertiary-fixed": "#00201d",
+                        "secondary-fixed-dim": "#89ceff",
+                        "on-surface": "#191c1d",
+                        "surface-container-highest": "#e1e3e4",
+                        "primary-fixed-dim": "#bec6e0",
+                        "primary-fixed": "#dae2fd",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "secondary-container": "#39b8fd",
+                        "on-tertiary": "#ffffff",
+                        "primary-container": "#131b2e",
+                        "on-background": "#191c1d",
+                        "on-primary-container": "#7c839b",
+                        "secondary": "#006591",
+                        "on-secondary-fixed-variant": "#004c6e",
+                        "background": "#f8f9fa",
+                        "surface-variant": "#e1e3e4",
+                        "error-container": "#ffdad6",
+                        "tertiary-fixed-dim": "#6bd8cb",
+                        "tertiary-container": "#00201d",
+                        "surface-tint": "#565e74",
+                        "on-primary-fixed": "#131b2e",
+                        "on-secondary-container": "#004666",
+                        "outline-variant": "#c6c6cd",
+                        "on-tertiary-container": "#0c9488",
+                        "on-secondary": "#ffffff",
+                        "surface-bright": "#f8f9fa",
+                        "inverse-surface": "#2e3132",
+                        "secondary-fixed": "#c9e6ff",
+                        "primary": "#000000",
+                        "on-surface-variant": "#45464d",
+                        "surface-container-low": "#f3f4f5",
+                        "surface-container-high": "#e7e8e9",
+                        "tertiary": "#000000",
+                        "on-error": "#ffffff",
+                        "inverse-on-surface": "#f0f1f2",
+                        "on-error-container": "#93000a",
+                        "on-secondary-fixed": "#001e2f",
+                        "surface-container": "#edeeef",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed": "#89f5e7",
+                        "on-primary-fixed-variant": "#3f465c",
+                        "on-tertiary-fixed-variant": "#005049",
+                        "surface": "#f8f9fa",
+                        "surface-dim": "#d9dadb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "sidebar-collapsed": "80px",
+                        "container-padding": "24px",
+                        "gutter": "16px",
+                        "sidebar-width": "260px",
+                        "base": "4px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Geist"],
+                        "headline-md": ["Geist"],
+                        "label-caps": ["Geist"],
+                        "body-lg": ["Geist"],
+                        "body-sm": ["Geist"],
+                        "headline-lg": ["Geist"],
+                        "data-mono": ["JetBrains Mono"],
+                        "headline-lg-mobile": ["Geist"],
+                        "body-md": ["Geist"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "data-mono": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        .card-level-1 {
+            background-color: #ffffff;
+            border: 1px solid #c6c6cd;
+        }
+        .soft-shadow {
+            box-shadow: 0px 4px 12px rgba(15, 23, 42, 0.04);
+        }
+        body {
+            min-height: max(884px, 100dvh);
+            background-color: #F9FAFB;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased min-h-screen flex flex-col md:flex-row">
+
+    <!-- NavigationDrawer (Desktop) -->
+    <nav class="hidden lg:flex flex-col h-full overflow-y-auto bg-surface dark:bg-inverse-surface border-r border-outline-variant dark:border-outline h-full w-sidebar-width fixed left-0 top-0 z-40">
+        <div class="px-container-padding py-6">
+            <div class="flex items-center gap-4 left_align">
+                <img class="w-10 h-10 rounded-full object-cover border border-outline-variant" alt="Abhijeet Admin Avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXaMtycmC8sl_LGbzYaoNZJpCvSOcU2q11m8jeZLA1wtXn3-sI26x6q0ilRqt55A_hYQWeuPQNyi6_4Z1KRftVYqkt90LrTlcJHy40Ph-3P9dgc7aqo1mChRZgQLO8FoZPepfsolj7w7qo6Ng6harrfaiBVsgYLS7HrmHZOmaQ08aUdjMgsCeD39XhlqVmUF9CEjY3JVQ3O0GTinc3o2Yd3XLySsGycC3lWcwKjFQb5RjaDOWJ2hNf"/>
+                <div>
+                    <div class="text-body-sm font-body-sm font-bold text-primary dark:text-inverse-primary">Abhijeet</div>
+                    <div class="text-label-caps font-label-caps text-on-surface-variant">Pharmacy Admin</div>
+                </div>
+            </div>
+        </div>
+        <div class="flex flex-col gap-1 px-3 pb-6">
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="index.html">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span class="text-label-caps font-label-caps">Dashboard</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="medicines.html">
+                <span class="material-symbols-outlined">medication</span>
+                <span class="text-label-caps font-label-caps">Medicines</span>
+            </a>
+            <a class="border-l-2 border-secondary text-secondary font-bold bg-secondary-container/10 flex items-center gap-3 px-4 py-3 transition-all duration-200 ease-in-out rounded-r-lg" href="inventory.html">
+                <span class="material-symbols-outlined">inventory_2</span>
+                <span class="text-label-caps font-label-caps">Inventory</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="sales.html">
+                <span class="material-symbols-outlined">payments</span>
+                <span class="text-label-caps font-label-caps">Sales</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="billing.html">
+                <span class="material-symbols-outlined">receipt_long</span>
+                <span class="text-label-caps font-label-caps">Billing</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="analytics.html">
+                <span class="material-symbols-outlined">analytics</span>
+                <span class="text-label-caps font-label-caps">Analytics</span>
+            </a>
+            <div class="h-px w-full bg-outline-variant my-2"></div>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="expiry.html">
+                <span class="material-symbols-outlined">event_busy</span>
+                <span class="text-label-caps font-label-caps">Expiry Management</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="alerts.html">
+                <span class="material-symbols-outlined">notifications_active</span>
+                <span class="text-label-caps font-label-caps">Alerts</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="ai-analyst.html">
+                <span class="material-symbols-outlined">psychology</span>
+                <span class="text-label-caps font-label-caps">AI Business Analyst</span>
+            </a>
+            <div class="mt-auto pt-4 border-t border-outline-variant">
+                <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="settings.html">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span class="text-label-caps font-label-caps">Settings</span>
+                </a>
+                <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="#">
+                    <span class="material-symbols-outlined">help</span>
+                    <span class="text-label-caps font-label-caps">Help</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- TopAppBar (Mobile & Desktop) -->
+    <header class="fixed top-0 w-full lg:w-[calc(100%-260px)] lg:left-[260px] z-30 flex items-center justify-between px-container-padding h-16 bg-surface border-b border-outline-variant transition-colors">
+        <div class="flex items-center gap-4">
+            <span class="material-symbols-outlined lg:hidden text-primary cursor-pointer">menu</span>
+            <h1 class="text-headline-md font-headline-md font-bold text-primary dark:text-inverse-primary hidden md:block">PharmaLens</h1>
+            <h1 class="text-headline-md font-headline-md font-bold text-primary dark:text-inverse-primary md:hidden">Inventory</h1>
+        </div>
+        <div class="flex items-center gap-4">
+            <button class="text-on-surface-variant hover:bg-surface-container p-2 rounded-full transition-colors" onclick="location.href='alerts.html'">
+                <span class="material-symbols-outlined">notifications</span>
+            </button>
+            <div class="w-8 h-8 rounded-full bg-surface-container-highest border border-outline-variant overflow-hidden md:hidden">
+                <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXaMtycmC8sl_LGbzYaoNZJpCvSOcU2q11m8jeZLA1wtXn3-sI26x6q0ilRqt55A_hYQWeuPQNyi6_4Z1KRftVYqkt90LrTlcJHy40Ph-3P9dgc7aqo1mChRZgQLO8FoZPepfsolj7w7qo6Ng6harrfaiBVsgYLS7HrmHZOmaQ08aUdjMgsCeD39XhlqVmUF9CEjY3JVQ3O0GTinc3o2Yd3XLySsGycC3lWcwKjFQb5RjaDOWJ2hNf" alt="Abhijeet Avatar"/>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 lg:ml-[260px] pt-16 pb-20 lg:pb-0 min-h-screen">
+        <!-- Header Section -->
+        <div class="px-container-padding py-8 border-b border-outline-variant bg-surface-container-lowest">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <h1 class="text-headline-lg font-headline-lg text-primary md:hidden mb-1">Inventory</h1>
+                    <h1 class="hidden md:block text-display-lg font-display-lg text-primary mb-2 tracking-tight">Inventory Management</h1>
+                    <p class="text-body-lg font-body-lg text-on-surface-variant">Monitor stock levels, track expiry dates, and manage reorders.</p>
+                </div>
+                <div class="flex gap-3">
+                    <button class="bg-surface border border-outline-variant text-primary px-4 py-2 rounded-lg text-body-sm font-body-sm font-semibold hover:bg-surface-container-low transition-colors flex items-center gap-2" onclick="simulateExport()">
+                        <span class="material-symbols-outlined text-sm">download</span>
+                        Export
+                    </button>
+                    <button class="bg-[#0F172A] text-white px-4 py-2 rounded-lg text-body-sm font-body-sm font-semibold hover:bg-[#1e293b] transition-colors flex items-center gap-2 shadow-sm" onclick="location.href='add-medicine.html'">
+                        <span class="material-symbols-outlined text-sm">add</span>
+                        Add Stock
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="p-container-padding space-y-6">
+            <!-- KPI Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- KPI 1 -->
+                <div class="card-level-1 rounded-xl p-5 flex flex-col gap-4 relative overflow-hidden group hover:border-outline transition-colors cursor-pointer">
+                    <div class="flex justify-between items-start">
+                        <span class="text-label-caps font-label-caps text-on-surface-variant">Total Value</span>
+                        <div class="bg-surface-container-low p-1.5 rounded-md text-on-surface-variant">
+                            <span class="material-symbols-outlined text-lg">payments</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div id="kpiTotalValue" class="text-headline-md font-headline-md font-semibold text-primary">₹12,45,000</div>
+                        <div class="text-body-sm font-body-sm text-on-tertiary-container flex items-center mt-1">
+                            <span class="material-symbols-outlined text-sm mr-1">trending_up</span>
+                            +2.4% vs last month
+                        </div>
+                    </div>
+                </div>
+                <!-- KPI 2 -->
+                <div class="card-level-1 rounded-xl p-5 flex flex-col gap-4 relative overflow-hidden group hover:border-outline transition-colors cursor-pointer border-l-4 border-l-[#F59E0B]" onclick="PharmaLens.Inventory.filterStock('low')">
+                    <div class="flex justify-between items-start">
+                        <span class="text-label-caps font-label-caps text-on-surface-variant">Low Stock</span>
+                        <div class="bg-[#FEF3C7] text-[#D97706] p-1.5 rounded-md">
+                            <span class="material-symbols-outlined text-lg">warning</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div id="kpiLowStock" class="text-headline-md font-headline-md font-semibold text-primary">18</div>
+                        <div class="text-body-sm font-body-sm text-on-surface-variant mt-1">Items need reordering soon</div>
+                    </div>
+                </div>
+                <!-- KPI 3 -->
+                <div class="card-level-1 rounded-xl p-5 flex flex-col gap-4 relative overflow-hidden group hover:border-outline transition-colors cursor-pointer border-l-4 border-l-error" onclick="PharmaLens.Inventory.filterStock('out')">
+                    <div class="flex justify-between items-start">
+                        <span class="text-label-caps font-label-caps text-on-surface-variant">Out of Stock</span>
+                        <div class="bg-error-container text-on-error-container p-1.5 rounded-md">
+                            <span class="material-symbols-outlined text-lg">error</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div id="kpiOutOfStock" class="text-headline-md font-headline-md font-semibold text-primary">6</div>
+                        <div class="text-body-sm font-body-sm text-error mt-1 flex items-center">
+                            <span class="material-symbols-outlined text-sm mr-1">arrow_upward</span>
+                            +2 since yesterday
+                        </div>
+                    </div>
+                </div>
+                <!-- KPI 4 -->
+                <div class="card-level-1 rounded-xl p-5 flex flex-col gap-4 relative overflow-hidden group hover:border-outline transition-colors cursor-pointer border-l-4 border-l-[#8B5CF6]" onclick="location.href='expiry.html'">
+                    <div class="flex justify-between items-start">
+                        <span class="text-label-caps font-label-caps text-on-surface-variant">Near Expiry</span>
+                        <div class="bg-[#EDE9FE] text-[#7C3AED] p-1.5 rounded-md">
+                            <span class="material-symbols-outlined text-lg">event_busy</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div id="kpiNearExpiry" class="text-headline-md font-headline-md font-semibold text-primary">24</div>
+                        <div class="text-body-sm font-body-sm text-on-surface-variant mt-1">Expiring within 30 days</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters & Search -->
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 py-2">
+                <div class="flex flex-wrap gap-2 w-full md:w-auto" id="filterBtnGroup">
+                    <button class="px-4 py-1.5 rounded-full text-label-caps font-label-caps bg-[#0F172A] text-white border border-[#0F172A] transition-colors filter-btn" onclick="PharmaLens.Inventory.filterStock('all')">All Stock</button>
+                    <button class="px-4 py-1.5 rounded-full text-label-caps font-label-caps bg-surface border border-outline-variant text-on-surface hover:bg-surface-container transition-colors filter-btn" onclick="PharmaLens.Inventory.filterStock('low')">Low Stock</button>
+                    <button class="px-4 py-1.5 rounded-full text-label-caps font-label-caps bg-surface border border-outline-variant text-on-surface hover:bg-surface-container transition-colors filter-btn" onclick="PharmaLens.Inventory.filterStock('out')">Out of Stock</button>
+                    <button class="px-4 py-1.5 rounded-full text-label-caps font-label-caps bg-surface border border-outline-variant text-on-surface hover:bg-surface-container transition-colors filter-btn" onclick="location.href='expiry.html'">Near Expiry</button>
+                </div>
+                <div class="relative w-full md:w-64">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+                    <input id="searchInput" class="w-full pl-9 pr-4 py-2 bg-surface border border-outline-variant rounded-lg text-body-sm font-body-sm focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-shadow placeholder:text-on-surface-variant/60" placeholder="Search medicines..." type="text"/>
+                </div>
+            </div>
+
+            <!-- Inventory List -->
+            <div class="card-level-1 rounded-xl overflow-hidden soft-shadow pb-4">
+                <div class="overflow-x-auto">
+                    <table id="inventoryTable" class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-[#F1F5F9] border-b border-outline-variant">
+                                <th class="px-6 py-4 text-label-caps font-label-caps text-on-surface-variant uppercase tracking-wider">Medicine</th>
+                                <th class="px-6 py-4 text-label-caps font-label-caps text-on-surface-variant uppercase tracking-wider">Batch</th>
+                                <th class="px-6 py-4 text-label-caps font-label-caps text-on-surface-variant uppercase tracking-wider">Current Stock</th>
+                                <th class="px-6 py-4 text-label-caps font-label-caps text-on-surface-variant uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-4 text-label-caps font-label-caps text-on-surface-variant uppercase tracking-wider">Expiry</th>
+                                <th class="px-6 py-4 text-label-caps font-label-caps text-on-surface-variant uppercase tracking-wider text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTableBody" class="divide-y divide-outline-variant">
+                            <!-- Row 1: Low Stock -->
+                            <tr class="hover:bg-surface-container-lowest transition-colors group" data-status="low">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded bg-surface-container flex items-center justify-center text-primary">
+                                            <span class="material-symbols-outlined text-lg">medication_liquid</span>
+                                        </div>
+                                        <div>
+                                            <div class="text-body-sm font-body-sm font-semibold text-primary">Amoxicillin 500mg</div>
+                                            <div class="text-label-caps font-label-caps text-on-surface-variant mt-0.5">Antibiotic</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-data-mono font-data-mono text-on-surface-variant">BT-2023-89</td>
+                                <td class="px-6 py-4">
+                                    <div class="flex flex-col gap-1.5 w-24">
+                                        <span class="text-data-mono font-data-mono text-primary">12 / 100</span>
+                                        <div class="w-full bg-outline-variant h-1 rounded-full overflow-hidden">
+                                            <div class="bg-[#F59E0B] h-full rounded-full" style="width: 12%"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-semibold bg-[#FEF3C7] text-[#D97706] border border-[#FDE68A]">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#D97706] mr-1.5"></span>
+                                        Low Stock
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-body-sm font-body-sm text-on-surface-variant">12 Dec 2026</td>
+                                <td class="px-6 py-4 text-right">
+                                    <button class="text-secondary hover:text-primary transition-colors text-body-sm font-body-sm font-semibold" onclick="simulateReorder('Amoxicillin 500mg')">Reorder</button>
+                                </td>
+                            </tr>
+                            <!-- Row 2: Normal -->
+                            <tr class="hover:bg-surface-container-lowest transition-colors group" data-status="sufficient">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded bg-surface-container flex items-center justify-center text-primary">
+                                            <span class="material-symbols-outlined text-lg">pill</span>
+                                        </div>
+                                        <div>
+                                            <div class="text-body-sm font-body-sm font-semibold text-primary">Paracetamol 500mg</div>
+                                            <div class="text-label-caps font-label-caps text-on-surface-variant mt-0.5">Analgesic</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-data-mono font-data-mono text-on-surface-variant">BT-2024-12</td>
+                                <td class="px-6 py-4">
+                                    <div class="flex flex-col gap-1.5 w-24">
+                                        <span class="text-data-mono font-data-mono text-primary">450 / 500</span>
+                                        <div class="w-full bg-outline-variant h-1 rounded-full overflow-hidden">
+                                            <div class="bg-[#0D9488] h-full rounded-full" style="width: 90%"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-semibold bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#059669] mr-1.5"></span>
+                                        Sufficient
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-body-sm font-body-sm text-on-surface-variant">05 Nov 2027</td>
+                                <td class="px-6 py-4 text-right">
+                                    <button class="text-on-surface-variant hover:text-primary transition-colors">
+                                        <span class="material-symbols-outlined text-lg">more_vert</span>
+                                    </button>
+                                </td>
+                            </tr>
+                            <!-- Row 3: Out of Stock -->
+                            <tr class="hover:bg-surface-container-lowest transition-colors group bg-error-container/10" data-status="out">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded bg-error-container text-error flex items-center justify-center">
+                                            <span class="material-symbols-outlined text-lg">medication</span>
+                                        </div>
+                                        <div>
+                                            <div class="text-body-sm font-body-sm font-semibold text-primary">Lisinopril 10mg</div>
+                                            <div class="text-label-caps font-label-caps text-on-surface-variant mt-0.5">ACE Inhibitor</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-data-mono font-data-mono text-on-surface-variant">BT-2023-45</td>
+                                <td class="px-6 py-4">
+                                    <div class="flex flex-col gap-1.5 w-24">
+                                        <span class="text-data-mono font-data-mono text-error font-bold">0 / 200</span>
+                                        <div class="w-full bg-outline-variant h-1 rounded-full overflow-hidden">
+                                            <div class="bg-error h-full rounded-full" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-semibold bg-error-container text-on-error-container border border-error">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-error mr-1.5"></span>
+                                        Out of Stock
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-body-sm font-body-sm text-on-surface-variant">--</td>
+                                <td class="px-6 py-4 text-right">
+                                    <button class="bg-[#0F172A] text-white px-3 py-1 rounded text-xs font-semibold hover:bg-[#1e293b] transition-colors" onclick="simulateReorder('Lisinopril 10mg')">Order Now</button>
+                                </td>
+                            </tr>
+                            <!-- Row 4: Near Expiry -->
+                            <tr class="hover:bg-surface-container-lowest transition-colors group" data-status="sufficient">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded bg-surface-container flex items-center justify-center text-primary">
+                                            <span class="material-symbols-outlined text-lg">vaccines</span>
+                                        </div>
+                                        <div>
+                                            <div class="text-body-sm font-body-sm font-semibold text-primary">Influenza Vaccine</div>
+                                            <div class="text-label-caps font-label-caps text-on-surface-variant mt-0.5">Vaccine</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-data-mono font-data-mono text-on-surface-variant">VAC-992-A</td>
+                                <td class="px-6 py-4">
+                                    <div class="flex flex-col gap-1.5 w-24">
+                                        <span class="text-data-mono font-data-mono text-primary">45 / 50</span>
+                                        <div class="w-full bg-outline-variant h-1 rounded-full overflow-hidden">
+                                            <div class="bg-[#0D9488] h-full rounded-full" style="width: 90%"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-semibold bg-[#EDE9FE] text-[#7C3AED] border border-[#DDD6FE]">
+                                        <span class="material-symbols-outlined text-[12px] mr-1">event_busy</span>
+                                        Expiring Soon
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-body-sm font-body-sm text-error font-semibold">15 Oct 2026</td>
+                                <td class="px-6 py-4 text-right">
+                                    <button class="text-on-surface-variant hover:text-primary transition-colors">
+                                        <span class="material-symbols-outlined text-lg">more_vert</span>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination Footer -->
+                <div class="px-6 py-4 border-t border-outline-variant flex items-center justify-between bg-surface-container-lowest">
+                    <span class="text-body-sm font-body-sm text-on-surface-variant">Showing 1 to 4 of 4 entries</span>
+                    <div class="flex gap-1">
+                        <button class="w-8 h-8 rounded flex items-center justify-center border border-outline-variant text-on-surface-variant hover:bg-surface-container transition-colors disabled:opacity-50" disabled="">
+                            <span class="material-symbols-outlined text-sm">chevron_left</span>
+                        </button>
+                        <button class="w-8 h-8 rounded flex items-center justify-center bg-[#0F172A] text-white font-semibold text-sm">1</button>
+                        <button class="w-8 h-8 rounded flex items-center justify-center border border-outline-variant text-on-surface-variant hover:bg-surface-container transition-colors font-semibold text-sm">2</button>
+                        <button class="w-8 h-8 rounded flex items-center justify-center border border-outline-variant text-on-surface-variant hover:bg-surface-container transition-colors font-semibold text-sm">3</button>
+                        <span class="w-8 h-8 flex items-center justify-center text-on-surface-variant">...</span>
+                        <button class="w-8 h-8 rounded flex items-center justify-center border border-outline-variant text-on-surface-variant hover:bg-surface-container transition-colors">
+                            <span class="material-symbols-outlined text-sm">chevron_right</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- BottomNavBar (Mobile) -->
+    <nav class="lg:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-16 px-2 bg-surface dark:bg-inverse-surface border-t border-outline-variant dark:border-outline shadow-sm rounded-t-xl">
+        <a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-high transition-colors w-16 h-full rounded-lg" href="index.html">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span class="text-[10px] font-label-caps mt-1">Dashboard</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-secondary dark:text-secondary-fixed-dim bg-secondary-container dark:bg-on-secondary-fixed-variant rounded-full px-4 py-1.5 my-auto scale-90 duration-150" href="medicines.html">
+            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">medication</span>
+            <span class="text-[10px] font-label-caps font-bold mt-0.5">Medicines</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-high transition-colors w-16 h-full rounded-lg" href="sales.html">
+            <span class="material-symbols-outlined">payments</span>
+            <span class="text-[10px] font-label-caps mt-1">Sales</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-high transition-colors w-16 h-full rounded-lg" href="billing.html">
+            <span class="material-symbols-outlined">receipt_long</span>
+            <span class="text-[10px] font-label-caps mt-1">Billing</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-high transition-colors w-16 h-full rounded-lg" href="analytics.html">
+            <span class="material-symbols-outlined">analytics</span>
+            <span class="text-[10px] font-label-caps mt-1">Analytics</span>
+        </a>
+    </nav>
+
+    <!-- Mock Data & Inventory Controller Scripts -->
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/inventory.js"></script>
+</body>
+</html>
