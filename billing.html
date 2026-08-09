@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>PharmaLens - Billing & POS</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline": "#76777d",
+                        "inverse-primary": "#bec6e0",
+                        "on-tertiary-fixed": "#00201d",
+                        "secondary-fixed-dim": "#89ceff",
+                        "on-surface": "#191c1d",
+                        "surface-container-highest": "#e1e3e4",
+                        "primary-fixed-dim": "#bec6e0",
+                        "primary-fixed": "#dae2fd",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "secondary-container": "#39b8fd",
+                        "on-tertiary": "#ffffff",
+                        "primary-container": "#131b2e",
+                        "on-background": "#191c1d",
+                        "on-primary-container": "#7c839b",
+                        "secondary": "#006591",
+                        "on-secondary-fixed-variant": "#004c6e",
+                        "background": "#f8f9fa",
+                        "surface-variant": "#e1e3e4",
+                        "error-container": "#ffdad6",
+                        "tertiary-fixed-dim": "#6bd8cb",
+                        "tertiary-container": "#00201d",
+                        "surface-tint": "#565e74",
+                        "on-primary-fixed": "#131b2e",
+                        "on-secondary-container": "#004666",
+                        "outline-variant": "#c6c6cd",
+                        "on-tertiary-container": "#0c9488",
+                        "on-secondary": "#ffffff",
+                        "surface-bright": "#f8f9fa",
+                        "inverse-surface": "#2e3132",
+                        "secondary-fixed": "#c9e6ff",
+                        "primary": "#000000",
+                        "on-surface-variant": "#45464d",
+                        "surface-container-low": "#f3f4f5",
+                        "surface-container-high": "#e7e8e9",
+                        "tertiary": "#000000",
+                        "on-error": "#ffffff",
+                        "inverse-on-surface": "#f0f1f2",
+                        "on-error-container": "#93000a",
+                        "on-secondary-fixed": "#001e2f",
+                        "surface-container": "#edeeef",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed": "#89f5e7",
+                        "on-primary-fixed-variant": "#3f465c",
+                        "on-tertiary-fixed-variant": "#005049",
+                        "surface": "#f8f9fa",
+                        "surface-dim": "#d9dadb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "sidebar-collapsed": "80px",
+                        "container-padding": "24px",
+                        "gutter": "16px",
+                        "sidebar-width": "260px",
+                        "base": "4px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Geist"],
+                        "headline-md": ["Geist"],
+                        "label-caps": ["Geist"],
+                        "body-lg": ["Geist"],
+                        "body-sm": ["Geist"],
+                        "headline-lg": ["Geist"],
+                        "data-mono": ["JetBrains Mono"],
+                        "headline-lg-mobile": ["Geist"],
+                        "body-md": ["Geist"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "data-mono": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            min-height: max(884px, 100dvh);
+            background-color: #F9FAFB;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { display: none; }
+        * { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        ::selection { background-color: #39b8fd; color: #191c1d; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col md:flex-row antialiased overflow-hidden">
+
+    <!-- NavigationDrawer (Desktop) -->
+    <nav class="hidden lg:flex flex-col h-full overflow-y-auto bg-surface dark:bg-inverse-surface border-r border-outline-variant dark:border-outline h-full w-sidebar-width fixed left-0 top-0 z-40">
+        <div class="px-container-padding py-6">
+            <div class="flex items-center gap-4 left_align">
+                <img class="w-10 h-10 rounded-full object-cover border border-outline-variant" alt="Abhijeet Admin Avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXaMtycmC8sl_LGbzYaoNZJpCvSOcU2q11m8jeZLA1wtXn3-sI26x6q0ilRqt55A_hYQWeuPQNyi6_4Z1KRftVYqkt90LrTlcJHy40Ph-3P9dgc7aqo1mChRZgQLO8FoZPepfsolj7w7qo6Ng6harrfaiBVsgYLS7HrmHZOmaQ08aUdjMgsCeD39XhlqVmUF9CEjY3JVQ3O0GTinc3o2Yd3XLySsGycC3lWcwKjFQb5RjaDOWJ2hNf"/>
+                <div>
+                    <div class="text-body-sm font-body-sm font-bold text-primary dark:text-inverse-primary">Abhijeet</div>
+                    <div class="text-label-caps font-label-caps text-on-surface-variant">Pharmacy Admin</div>
+                </div>
+            </div>
+        </div>
+        <div class="flex flex-col gap-1 px-3 pb-6">
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="index.html">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span class="text-label-caps font-label-caps">Dashboard</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="medicines.html">
+                <span class="material-symbols-outlined">medication</span>
+                <span class="text-label-caps font-label-caps">Medicines</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="inventory.html">
+                <span class="material-symbols-outlined">inventory_2</span>
+                <span class="text-label-caps font-label-caps">Inventory</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="sales.html">
+                <span class="material-symbols-outlined">payments</span>
+                <span class="text-label-caps font-label-caps">Sales</span>
+            </a>
+            <a class="border-l-2 border-secondary text-secondary font-bold bg-secondary-container/10 flex items-center gap-3 px-4 py-3 transition-all duration-200 ease-in-out rounded-r-lg" href="billing.html">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">receipt_long</span>
+                <span class="text-label-caps font-label-caps">Billing</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="analytics.html">
+                <span class="material-symbols-outlined">analytics</span>
+                <span class="text-label-caps font-label-caps">Analytics</span>
+            </a>
+            <div class="h-px w-full bg-outline-variant my-2"></div>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="expiry.html">
+                <span class="material-symbols-outlined">event_busy</span>
+                <span class="text-label-caps font-label-caps">Expiry Management</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="alerts.html">
+                <span class="material-symbols-outlined">notifications_active</span>
+                <span class="text-label-caps font-label-caps">Alerts</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="ai-analyst.html">
+                <span class="material-symbols-outlined">psychology</span>
+                <span class="text-label-caps font-label-caps">AI Business Analyst</span>
+            </a>
+            <div class="mt-auto pt-4 border-t border-outline-variant">
+                <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="settings.html">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span class="text-label-caps font-label-caps">Settings</span>
+                </a>
+                <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="#">
+                    <span class="material-symbols-outlined">help</span>
+                    <span class="text-label-caps font-label-caps">Help</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Top AppBar -->
+    <header class="fixed top-0 w-full lg:w-[calc(100%-260px)] lg:left-[260px] z-50 flex items-center justify-between px-container-padding h-16 bg-surface border-b border-outline-variant transition-colors">
+        <div class="flex items-center gap-4">
+            <span class="material-symbols-outlined lg:hidden text-primary cursor-pointer">menu</span>
+            <span class="text-headline-md font-headline-md font-bold text-primary hidden md:block">PharmaLens</span>
+            <span class="text-headline-md font-headline-md font-bold text-primary md:hidden">Billing & POS</span>
+        </div>
+        <button class="text-on-surface-variant hover:bg-surface-container hover:transition-colors p-2 rounded-full" onclick="location.href='alerts.html'">
+            <span class="material-symbols-outlined">notifications</span>
+        </button>
+    </header>
+
+    <!-- Main Content Canvas -->
+    <main class="flex-1 w-full lg:ml-sidebar-width pt-20 p-container-padding pb-64 overflow-y-auto h-[calc(100vh-64px)] flex flex-col gap-4">
+        <!-- Search & Filter -->
+        <div class="relative w-full z-10 flex gap-2">
+            <div class="relative flex-1 group">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-secondary transition-colors">search</span>
+                <input id="searchInput" class="w-full h-12 pl-10 pr-12 rounded-lg border border-outline-variant bg-surface-container-lowest focus:border-secondary focus:ring-1 focus:ring-secondary/10 outline-none transition-all text-body-md font-body-md placeholder:text-outline placeholder:font-body-sm shadow-sm" placeholder="Search Medicine Name or Scan Barcode..." type="text" oninput="searchPOS()"/>
+                <button class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-primary transition-colors" onclick="alert('Barcode Scanner initialized... Point at medicine packaging.')">
+                    <span class="material-symbols-outlined">barcode_scanner</span>
+                </button>
+            </div>
+            <button class="w-12 h-12 flex-shrink-0 bg-surface-container-lowest border border-outline-variant rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors shadow-sm">
+                <span class="material-symbols-outlined">tune</span>
+            </button>
+        </div>
+
+        <!-- Product Grid (Scrollable) -->
+        <div class="flex-1">
+            <h2 class="text-label-caps font-label-caps text-on-surface-variant mb-3">Quick Add Catalog</h2>
+            <div id="catalogGrid" class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <!-- Product Card 1 -->
+                <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 flex flex-col relative group active:scale-[0.98] transition-transform cursor-pointer hover:border-secondary" onclick="addToCart('Paracetamol X', 25.00, '500mg', 'Strips of 10')">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-label-caps font-label-caps bg-surface-container px-2 py-0.5 rounded-full text-on-surface-variant">500mg</span>
+                        <span class="material-symbols-outlined text-outline group-hover:text-secondary">add_circle</span>
+                    </div>
+                    <h3 class="text-body-sm font-body-sm font-semibold text-on-surface mb-1 truncate">Paracetamol X</h3>
+                    <p class="text-label-caps font-label-caps text-outline mb-3">Strips of 10</p>
+                    <div class="mt-auto flex justify-between items-end">
+                        <span class="text-data-mono font-data-mono font-bold text-on-surface">₹25.00</span>
+                        <div class="flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-[#0D9488]"></span>
+                            <span class="text-label-caps font-label-caps text-outline">120 left</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Product Card 2 -->
+                <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 flex flex-col relative group active:scale-[0.98] transition-transform cursor-pointer hover:border-secondary" onclick="addToCart('Cetirizine Fast', 12.00, '10mg', 'Strips of 15')">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-label-caps font-label-caps bg-surface-container px-2 py-0.5 rounded-full text-on-surface-variant">10mg</span>
+                        <span class="material-symbols-outlined text-outline group-hover:text-secondary">add_circle</span>
+                    </div>
+                    <h3 class="text-body-sm font-body-sm font-semibold text-on-surface mb-1 truncate">Cetirizine Fast</h3>
+                    <p class="text-label-caps font-label-caps text-outline mb-3">Strips of 15</p>
+                    <div class="mt-auto flex justify-between items-end">
+                        <span class="text-data-mono font-data-mono font-bold text-on-surface">₹12.00</span>
+                        <div class="flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-[#0D9488]"></span>
+                            <span class="text-label-caps font-label-caps text-outline">85 left</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Product Card 3 (Low Stock) -->
+                <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 flex flex-col relative group active:scale-[0.98] transition-transform cursor-pointer hover:border-secondary" onclick="addToCart('Amoxicillin DT', 40.00, '250mg', 'Strips of 6')">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-label-caps font-label-caps bg-surface-container px-2 py-0.5 rounded-full text-on-surface-variant">250mg</span>
+                        <span class="material-symbols-outlined text-outline group-hover:text-secondary">add_circle</span>
+                    </div>
+                    <h3 class="text-body-sm font-body-sm font-semibold text-on-surface mb-1 truncate">Amoxicillin DT</h3>
+                    <p class="text-label-caps font-label-caps text-outline mb-3">Strips of 6</p>
+                    <div class="mt-auto flex justify-between items-end">
+                        <span class="text-data-mono font-data-mono font-bold text-on-surface">₹40.00</span>
+                        <div class="flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-[#F59E0B]"></span>
+                            <span class="text-label-caps font-label-caps text-[#F59E0B]">12 left</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Product Card 4 -->
+                <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 flex flex-col relative group active:scale-[0.98] transition-transform cursor-pointer hover:border-secondary" onclick="addToCart('CoughRelief Max', 35.00, 'Syrup 100ml', 'Bottle')">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-label-caps font-label-caps bg-surface-container px-2 py-0.5 rounded-full text-on-surface-variant">Syrup 100ml</span>
+                        <span class="material-symbols-outlined text-outline group-hover:text-secondary">add_circle</span>
+                    </div>
+                    <h3 class="text-body-sm font-body-sm font-semibold text-on-surface mb-1 truncate">CoughRelief Max</h3>
+                    <p class="text-label-caps font-label-caps text-outline mb-3">Bottle</p>
+                    <div class="mt-auto flex justify-between items-end">
+                        <span class="text-data-mono font-data-mono font-bold text-on-surface">₹35.00</span>
+                        <div class="flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-[#0D9488]"></span>
+                            <span class="text-label-caps font-label-caps text-outline">40 left</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Bill Sheet (Anchored) -->
+    <div class="fixed bottom-16 lg:bottom-0 left-0 lg:left-[260px] w-full lg:w-[calc(100%-260px)] bg-surface-container-lowest rounded-t-2xl shadow-[0_-4px_24px_rgba(15,23,42,0.08)] z-40 flex flex-col max-h-[530px] border-t border-outline-variant transition-colors">
+        <!-- Drag Handle Indicator -->
+        <div class="w-full flex justify-center pt-3 pb-1 cursor-grab">
+            <div class="w-12 h-1.5 bg-outline-variant rounded-full"></div>
+        </div>
+        <div class="px-container-padding pb-4 flex justify-between items-center">
+            <h2 class="text-body-lg font-body-lg font-bold text-on-surface flex items-center gap-2">
+                Current Bill <span id="cartCount" class="text-label-caps font-label-caps bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full">2 Items</span>
+            </h2>
+            <button class="text-label-caps font-label-caps text-error hover:underline cursor-pointer" onclick="PharmaLens.Billing.clearCart()">Clear All</button>
+        </div>
+        <!-- Cart Items List (Scrollable if many) -->
+        <div id="cartItemsList" class="flex-1 overflow-y-auto px-container-padding space-y-3 pb-4 max-h-[220px]">
+            <!-- Dynamic Items injected here -->
+        </div>
+        <!-- Summary & Checkout Actions -->
+        <div class="px-container-padding py-4 border-t border-outline-variant bg-surface-container-lowest rounded-t-xl mt-auto">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-body-md font-body-md text-on-surface-variant">Subtotal</span>
+                <span id="cartSubtotal" class="text-headline-md font-headline-md font-bold text-primary">₹0.00</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mb-4">
+                <button class="py-2 border border-secondary text-secondary rounded-lg text-body-sm font-body-sm font-semibold bg-secondary/5 hover:bg-secondary-container hover:text-on-secondary-container transition-colors flex items-center justify-center gap-1 payment-method active-pm cursor-pointer" onclick="PharmaLens.Billing.selectPaymentMethod('Cash')">
+                    <span class="material-symbols-outlined text-[18px]">payments</span> Cash
+                </button>
+                <button class="py-2 border border-outline-variant text-on-surface-variant rounded-lg text-body-sm font-body-sm hover:border-secondary hover:text-secondary transition-colors flex items-center justify-center gap-1 payment-method cursor-pointer" onclick="PharmaLens.Billing.selectPaymentMethod('UPI')">
+                    <span class="material-symbols-outlined text-[18px]">qr_code_scanner</span> UPI
+                </button>
+                <button class="py-2 border border-outline-variant text-on-surface-variant rounded-lg text-body-sm font-body-sm hover:border-secondary hover:text-secondary transition-colors flex items-center justify-center gap-1 payment-method cursor-pointer" onclick="PharmaLens.Billing.selectPaymentMethod('Card')">
+                    <span class="material-symbols-outlined text-[18px]">credit_card</span> Card
+                </button>
+            </div>
+            <button class="w-full py-4 bg-primary text-on-primary rounded-xl text-body-lg font-body-lg font-bold hover:opacity-90 transition-opacity flex justify-center items-center gap-2 active:scale-95 duration-150 cursor-pointer" onclick="PharmaLens.Billing.generateBill()">
+                <span class="material-symbols-outlined">receipt_long</span> Generate Bill
+            </button>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation Bar (Mobile) -->
+    <nav class="lg:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-16 px-2 bg-surface shadow-sm rounded-t-xl border-t border-outline-variant">
+        <a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors px-3 py-1 rounded-full w-16" href="index.html">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span class="text-label-caps font-label-caps mt-1 text-[10px]">Dashboard</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors px-3 py-1 rounded-full w-16" href="medicines.html">
+            <span class="material-symbols-outlined">medication</span>
+            <span class="text-label-caps font-label-caps mt-1 text-[10px]">Medicines</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors px-3 py-1 rounded-full w-16" href="sales.html">
+            <span class="material-symbols-outlined">payments</span>
+            <span class="text-label-caps font-label-caps mt-1 text-[10px]">Sales</span>
+        </a>
+        <!-- Billing (Active) -->
+        <a class="flex flex-col items-center justify-center text-secondary bg-secondary-container rounded-full px-4 py-1.5 active:scale-90 duration-150 shadow-sm relative -top-3 border-[3px] border-surface" href="billing.html">
+            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">receipt_long</span>
+            <span class="text-label-caps font-label-caps font-bold mt-0.5 text-[10px] text-on-secondary-container">Billing</span>
+        </a>
+    </nav>
+
+    <!-- Invoice Modal Simulation -->
+    <div id="invoiceModal" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md p-6 flex flex-col gap-4 shadow-xl border border-outline-variant animate-pulse-once">
+            <div class="flex justify-between items-center pb-2 border-b border-outline-variant">
+                <h3 class="text-headline-md font-headline-md font-bold text-primary">Invoice Generated</h3>
+                <button class="p-1 hover:bg-surface-container rounded-md cursor-pointer" onclick="PharmaLens.Billing.closeInvoice()">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            
+            <div class="space-y-3 font-body-sm text-body-sm" id="invoiceDetails">
+                <div class="flex justify-between">
+                    <span class="text-on-surface-variant">Bill ID:</span>
+                    <span class="font-data-mono font-semibold">#INV-8925</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-on-surface-variant">Time:</span>
+                    <span class="font-data-mono">10:45 AM (Today)</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-on-surface-variant">Payment Mode:</span>
+                    <span class="font-semibold text-secondary" id="invoicePaymentMode">Cash</span>
+                </div>
+                <hr class="border-outline-variant/30"/>
+                <div id="invoiceItems" class="space-y-1.5 max-h-[150px] overflow-y-auto">
+                    <!-- Invoiced items lists -->
+                </div>
+                <hr class="border-outline-variant"/>
+                <div class="flex justify-between text-body-lg font-bold text-primary">
+                    <span>Total Paid:</span>
+                    <span id="invoiceTotal">₹62.00</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-2">
+                <button class="py-2.5 border border-outline-variant text-[#0F172A] rounded-lg font-semibold text-body-sm hover:bg-surface-container transition-colors" onclick="window.print()">
+                    <span class="material-symbols-outlined text-[16px] align-middle mr-1">print</span> Print
+                </button>
+                <button class="py-2.5 bg-primary text-on-primary rounded-lg font-semibold text-body-sm hover:opacity-90 transition-opacity" onclick="closeInvoice()">
+                    Close &amp; Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mock Data & POS Billing Controller Scripts -->
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/billing.js"></script>
+</body>
+</html>
