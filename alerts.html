@@ -105,11 +105,18 @@
             background-color: #F9FAFB;
             min-height: max(884px, 100dvh);
         }
+        html.dark body {
+            background-color: #0b0f19;
+        }
         .glass-card {
             background: rgba(255, 255, 255, 0.7);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(226, 232, 240, 0.5);
+        }
+        html.dark .glass-card {
+            background: rgba(15, 23, 42, 0.6);
+            border-color: rgba(255, 255, 255, 0.15);
         }
         .alert-red { border-left: 4px solid #ba1a1a; }
         .alert-amber { border-left: 4px solid #d97706; }

@@ -36,3 +36,6 @@ No build tools, compilation steps, or server dependencies are required to run th
 1. Clone this repository locally.
 2. Open [index.html](file:///index.html) in any modern web browser.
 3. Interact with the sidebar dashboard modules to log POS sales, run package scans, apply expiry markdowns, or chat with the AI business analyst.
+
+
+
