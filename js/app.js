@@ -21,7 +21,30 @@ window.PharmaLens = window.PharmaLens || {};
     /**
      * Initializes global layout nodes and binds listeners
      */
+    /**
+     * Injects standard responsive overrides and resets to fix visual defects
+     */
+    function injectGlobalStyles() {
+        const style = document.createElement("style");
+        style.id = "pharmalens-global-overrides";
+        style.innerHTML = `
+            header button, header button *, nav button, nav button * {
+                overflow: visible !important;
+            }
+            /* Dark mode scrollbars and input overrides for a premium feel */
+            html.dark ::-webkit-scrollbar-track {
+                background: #0f172a !important;
+            }
+            html.dark ::-webkit-scrollbar-thumb {
+                background: #334155 !important;
+                border-radius: 4px;
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
     function init() {
+        injectGlobalStyles();
         initNavigation();
         initResponsiveDrawer();
         initNotificationDropdown();
@@ -265,10 +288,13 @@ window.PharmaLens = window.PharmaLens || {};
         const oldBadge = notifyBtn.querySelector(".badge");
         if (oldBadge) oldBadge.remove();
 
+        // Ensure parent button overflow is visible so badge is not clipped
+        notifyBtn.style.position = "relative";
+        notifyBtn.style.overflow = "visible";
+
         if (unreadCount > 0) {
-            notifyBtn.style.position = "relative";
             const badge = document.createElement("span");
-            badge.className = "badge absolute -top-0.5 -right-0.5 w-4 h-4 bg-error text-white text-[10px] rounded-full flex items-center justify-center font-bold font-data-mono z-10 animate-bounce";
+            badge.className = "badge absolute -top-1 -right-1 w-4 h-4 bg-error text-white text-[10px] rounded-full flex items-center justify-center font-bold font-data-mono z-10 animate-bounce";
             badge.textContent = unreadCount;
             notifyBtn.appendChild(badge);
             cachedElements.notificationBadge = badge;
@@ -279,6 +305,8 @@ window.PharmaLens = window.PharmaLens || {};
             
             // Clean old listeners to prevent duplicates
             const newBtn = notifyBtn.cloneNode(true);
+            newBtn.style.position = "relative";
+            newBtn.style.overflow = "visible";
             notifyBtn.parentNode.replaceChild(newBtn, notifyBtn);
             
             newBtn.addEventListener("click", (e) => {
@@ -289,7 +317,42 @@ window.PharmaLens = window.PharmaLens || {};
     }
 
     /**
-     * Toggle absolute dropdown popover for header warnings list
+     * Populate the dropdown list container with unread notifications HTML
+     */
+    function populateDropdownList(container, unreadAlerts) {
+        let listContent = "";
+        if (unreadAlerts.length === 0) {
+            listContent = `
+                <div class="p-6 text-center text-on-surface-variant dark:text-slate-400 flex flex-col items-center justify-center">
+                    <span class="material-symbols-outlined text-outline text-3xl mb-1">notifications_off</span>
+                    <span class="text-body-sm">No new notifications.</span>
+                </div>
+            `;
+        } else {
+            unreadAlerts.slice(0, 4).forEach(alert => {
+                let color = "text-secondary dark:text-secondary-fixed-dim";
+                if (alert.type === "stock") color = "text-error";
+                if (alert.type === "expiry") color = "text-[#d97706]";
+                
+                listContent += `
+                    <div class="p-3.5 border-b border-outline-variant/30 dark:border-outline/20 hover:bg-surface-container dark:hover:bg-slate-800 transition-colors flex justify-between gap-3 items-center cursor-pointer" onclick="location.href='alerts.html'">
+                        <div class="flex gap-2.5 items-center flex-1 min-w-0">
+                            <span class="material-symbols-outlined text-lg ${color} shrink-0">priority_high</span>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-body-sm font-semibold text-primary dark:text-inverse-primary truncate">${alert.title}</p>
+                                <p class="text-xs text-on-surface-variant dark:text-slate-400 truncate">${alert.description}</p>
+                            </div>
+                        </div>
+                        <button class="text-xs text-secondary dark:text-secondary-fixed-dim hover:underline font-semibold shrink-0 cursor-pointer" onclick="event.stopPropagation(); PharmaLens.App.markRead('${alert.id}')">Read</button>
+                    </div>
+                `;
+            });
+        }
+        container.innerHTML = listContent;
+    }
+
+    /**
+     * Toggle fixed dropdown popover for header warnings list
      */
     function toggleNotificationDropdown(btn, unreadAlerts) {
         const existingMenu = document.getElementById("notification-dropdown-menu");
@@ -300,46 +363,20 @@ window.PharmaLens = window.PharmaLens || {};
 
         const menu = document.createElement("div");
         menu.id = "notification-dropdown-menu";
-        menu.className = "absolute right-6 top-14 w-80 bg-white rounded-xl shadow-xl border border-outline-variant z-50 flex flex-col overflow-hidden max-h-[400px]";
+        // Use fixed layout positioned relative to viewport; styled for light/dark theme
+        menu.className = "fixed w-80 bg-white dark:bg-[#1e293b] rounded-xl shadow-2xl border border-outline-variant dark:border-outline z-50 flex flex-col overflow-hidden max-h-[400px]";
         
-        let listContent = "";
-        if (unreadAlerts.length === 0) {
-            listContent = `
-                <div class="p-6 text-center text-on-surface-variant flex flex-col items-center justify-center">
-                    <span class="material-symbols-outlined text-outline text-3xl mb-1">notifications_off</span>
-                    <span class="text-body-sm">No new notifications.</span>
-                </div>
-            `;
-        } else {
-            unreadAlerts.slice(0, 4).forEach(alert => {
-                let color = "text-secondary";
-                if (alert.type === "stock") color = "text-error";
-                if (alert.type === "expiry") color = "text-[#d97706]";
-                
-                listContent += `
-                    <div class="p-3.5 border-b border-outline-variant/30 hover:bg-surface-container transition-colors flex justify-between gap-2 items-start cursor-pointer" onclick="location.href='alerts.html'">
-                        <div class="flex gap-2">
-                            <span class="material-symbols-outlined text-sm ${color} mt-0.5">priority_high</span>
-                            <div>
-                                <p class="text-body-sm font-semibold text-primary truncate max-w-[200px]">${alert.title}</p>
-                                <p class="text-xs text-on-surface-variant truncate max-w-[200px]">${alert.description}</p>
-                            </div>
-                        </div>
-                        <button class="text-xs text-secondary hover:underline" onclick="event.stopPropagation(); PharmaLens.App.markRead('${alert.id}')">Read</button>
-                    </div>
-                `;
-            });
-        }
-
         menu.innerHTML = `
-            <div class="p-3 bg-surface border-b border-outline-variant flex justify-between items-center">
-                <span class="text-xs font-label-caps text-primary">Unread Notifications</span>
-                <button class="text-xs text-secondary hover:underline" onclick="location.href='alerts.html'">View All</button>
+            <div class="p-3 bg-surface dark:bg-slate-800 border-b border-outline-variant dark:border-outline flex justify-between items-center">
+                <span class="text-xs font-label-caps text-primary dark:text-inverse-primary">Unread Notifications</span>
+                <button class="text-xs text-secondary dark:text-secondary-fixed-dim hover:underline cursor-pointer" onclick="location.href='alerts.html'">View All</button>
             </div>
-            <div class="flex-1 overflow-y-auto">
-                ${listContent}
+            <div class="flex-1 overflow-y-auto" id="dropdown-list-container">
             </div>
         `;
+
+        const listContainer = menu.querySelector("#dropdown-list-container");
+        populateDropdownList(listContainer, unreadAlerts);
 
         document.body.appendChild(menu);
 
@@ -349,8 +386,9 @@ window.PharmaLens = window.PharmaLens || {};
         };
         
         const rect = btn.getBoundingClientRect();
-        menu.style.top = `${rect.bottom + window.scrollY + 8}px`;
-        menu.style.left = `${rect.left + window.scrollX - 280 + rect.width}px`;
+        menu.style.top = `${rect.bottom + 8}px`;
+        // Align right side of menu with right side of button to prevent overflow off-screen
+        menu.style.right = `${window.innerWidth - rect.right}px`;
 
         document.addEventListener("click", closeListener);
         menu.addEventListener("click", (e) => e.stopPropagation());
@@ -365,6 +403,17 @@ window.PharmaLens = window.PharmaLens || {};
             store.markAlertRead(id);
         }
         initNotificationDropdown();
+
+        // Dynamically refresh the dropdown's content if the menu is open
+        const menu = document.getElementById("notification-dropdown-menu");
+        if (menu) {
+            const listContainer = menu.querySelector("#dropdown-list-container");
+            const freshUnreadAlerts = store ? store.alerts.filter(a => !a.read) : [];
+            if (listContainer) {
+                populateDropdownList(listContainer, freshUnreadAlerts);
+            }
+        }
+
         if (window.location.pathname.includes("alerts.html")) {
             // Trigger refresh via pub/sub or callback if available
             window.dispatchEvent(new CustomEvent("pharma:alerts-updated"));

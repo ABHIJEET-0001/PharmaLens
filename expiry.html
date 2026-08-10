@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>PharmaLens - Expiry Management</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline": "#76777d",
+                        "inverse-primary": "#bec6e0",
+                        "on-tertiary-fixed": "#00201d",
+                        "secondary-fixed-dim": "#89ceff",
+                        "on-surface": "#191c1d",
+                        "surface-container-highest": "#e1e3e4",
+                        "primary-fixed-dim": "#bec6e0",
+                        "primary-fixed": "#dae2fd",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "secondary-container": "#39b8fd",
+                        "on-tertiary": "#ffffff",
+                        "primary-container": "#131b2e",
+                        "on-background": "#191c1d",
+                        "on-primary-container": "#7c839b",
+                        "secondary": "#006591",
+                        "on-secondary-fixed-variant": "#004c6e",
+                        "background": "#f8f9fa",
+                        "surface-variant": "#e1e3e4",
+                        "error-container": "#ffdad6",
+                        "tertiary-fixed-dim": "#6bd8cb",
+                        "tertiary-container": "#00201d",
+                        "surface-tint": "#565e74",
+                        "on-primary-fixed": "#131b2e",
+                        "on-secondary-container": "#004666",
+                        "outline-variant": "#c6c6cd",
+                        "on-tertiary-container": "#0c9488",
+                        "on-secondary": "#ffffff",
+                        "surface-bright": "#f8f9fa",
+                        "inverse-surface": "#2e3132",
+                        "secondary-fixed": "#c9e6ff",
+                        "primary": "#000000",
+                        "on-surface-variant": "#45464d",
+                        "surface-container-low": "#f3f4f5",
+                        "surface-container-high": "#e7e8e9",
+                        "tertiary": "#000000",
+                        "on-error": "#ffffff",
+                        "inverse-on-surface": "#f0f1f2",
+                        "on-error-container": "#93000a",
+                        "on-secondary-fixed": "#001e2f",
+                        "surface-container": "#edeeef",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed": "#89f5e7",
+                        "on-primary-fixed-variant": "#3f465c",
+                        "on-tertiary-fixed-variant": "#005049",
+                        "surface": "#f8f9fa",
+                        "surface-dim": "#d9dadb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "sidebar-collapsed": "80px",
+                        "container-padding": "24px",
+                        "gutter": "16px",
+                        "sidebar-width": "260px",
+                        "base": "4px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Geist"],
+                        "headline-md": ["Geist"],
+                        "label-caps": ["Geist"],
+                        "body-lg": ["Geist"],
+                        "body-sm": ["Geist"],
+                        "headline-lg": ["Geist"],
+                        "data-mono": ["JetBrains Mono"],
+                        "headline-lg-mobile": ["Geist"],
+                        "body-md": ["Geist"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "data-mono": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F9FAFB;
+            min-height: max(884px, 100dvh);
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+    </style>
+</head>
+<body class="text-on-background font-body-md bg-background antialiased min-h-screen flex flex-col md:flex-row">
+
+    <!-- NavigationDrawer (Desktop) -->
+    <nav class="hidden lg:flex flex-col h-full overflow-y-auto bg-surface dark:bg-inverse-surface border-r border-outline-variant dark:border-outline h-full w-sidebar-width fixed left-0 top-0 z-40">
+        <div class="px-container-padding py-6">
+            <div class="flex items-center gap-4 left_align">
+                <img class="w-10 h-10 rounded-full object-cover border border-outline-variant" alt="Abhijeet Admin Avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXaMtycmC8sl_LGbzYaoNZJpCvSOcU2q11m8jeZLA1wtXn3-sI26x6q0ilRqt55A_hYQWeuPQNyi6_4Z1KRftVYqkt90LrTlcJHy40Ph-3P9dgc7aqo1mChRZgQLO8FoZPepfsolj7w7qo6Ng6harrfaiBVsgYLS7HrmHZOmaQ08aUdjMgsCeD39XhlqVmUF9CEjY3JVQ3O0GTinc3o2Yd3XLySsGycC3lWcwKjFQb5RjaDOWJ2hNf"/>
+                <div>
+                    <div class="text-body-sm font-body-sm font-bold text-primary dark:text-inverse-primary">Abhijeet</div>
+                    <div class="text-label-caps font-label-caps text-on-surface-variant">Pharmacy Admin</div>
+                </div>
+            </div>
+        </div>
+        <div class="flex flex-col gap-1 px-3 pb-6">
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="index.html">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span class="text-label-caps font-label-caps">Dashboard</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="medicines.html">
+                <span class="material-symbols-outlined">medication</span>
+                <span class="text-label-caps font-label-caps">Medicines</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="inventory.html">
+                <span class="material-symbols-outlined">inventory_2</span>
+                <span class="text-label-caps font-label-caps">Inventory</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="sales.html">
+                <span class="material-symbols-outlined">payments</span>
+                <span class="text-label-caps font-label-caps">Sales</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="billing.html">
+                <span class="material-symbols-outlined">receipt_long</span>
+                <span class="text-label-caps font-label-caps">Billing</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="analytics.html">
+                <span class="material-symbols-outlined">analytics</span>
+                <span class="text-label-caps font-label-caps">Analytics</span>
+            </a>
+            <div class="h-px w-full bg-outline-variant my-2"></div>
+            <a class="border-l-2 border-secondary text-secondary font-bold bg-secondary-container/10 flex items-center gap-3 px-4 py-3 rounded-r-lg transition-all duration-200 ease-in-out" href="expiry.html">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">event_busy</span>
+                <span class="text-label-caps font-label-caps">Expiry Management</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="alerts.html">
+                <span class="material-symbols-outlined">notifications_active</span>
+                <span class="text-label-caps font-label-caps">Alerts</span>
+            </a>
+            <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="ai-analyst.html">
+                <span class="material-symbols-outlined">psychology</span>
+                <span class="text-label-caps font-label-caps">AI Business Analyst</span>
+            </a>
+            <div class="mt-auto pt-4 border-t border-outline-variant">
+                <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="settings.html">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span class="text-label-caps font-label-caps">Settings</span>
+                </a>
+                <a class="text-on-surface-variant dark:text-surface-variant flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-all duration-200 ease-in-out rounded-lg" href="#">
+                    <span class="material-symbols-outlined">help</span>
+                    <span class="text-label-caps font-label-caps">Help</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- TopAppBar -->
+    <header class="fixed top-0 w-full lg:w-[calc(100%-260px)] lg:left-[260px] z-40 flex items-center justify-between px-container-padding h-16 bg-surface border-b border-outline-variant transition-colors">
+        <div class="flex items-center gap-4">
+            <span class="material-symbols-outlined lg:hidden text-primary cursor-pointer">menu</span>
+            <h1 class="text-headline-md font-headline-md font-bold text-primary dark:text-inverse-primary hidden md:block">PharmaLens</h1>
+            <h1 class="text-headline-md font-headline-md font-bold text-primary dark:text-inverse-primary md:hidden">Expiry</h1>
+        </div>
+        <div class="flex items-center gap-4">
+            <button class="text-on-surface-variant hover:bg-surface-container p-2 rounded-full transition-colors" onclick="location.href='alerts.html'">
+                <span class="material-symbols-outlined">notifications</span>
+            </button>
+            <div class="w-8 h-8 rounded-full bg-surface-container-highest border border-outline-variant overflow-hidden md:hidden">
+                <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXaMtycmC8sl_LGbzYaoNZJpCvSOcU2q11m8jeZLA1wtXn3-sI26x6q0ilRqt55A_hYQWeuPQNyi6_4Z1KRftVYqkt90LrTlcJHy40Ph-3P9dgc7aqo1mChRZgQLO8FoZPepfsolj7w7qo6Ng6harrfaiBVsgYLS7HrmHZOmaQ08aUdjMgsCeD39XhlqVmUF9CEjY3JVQ3O0GTinc3o2Yd3XLySsGycC3lWcwKjFQb5RjaDOWJ2hNf" alt="Abhijeet Avatar"/>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 lg:ml-sidebar-width pt-20 px-container-padding pb-24 min-h-screen">
+        <div class="mb-8">
+            <h2 class="text-headline-lg font-headline-lg md:hidden">Expiry Management</h2>
+            <h2 class="text-headline-lg font-headline-lg hidden md:block">Expiry Management</h2>
+            <p class="text-on-surface-variant text-body-lg font-body-lg mt-2">Monitor and manage impending medication expirations to mitigate inventory risk.</p>
+        </div>
+
+        <!-- Warning Summary Bento -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant shadow-sm flex flex-col justify-between cursor-pointer hover:border-error transition-colors" onclick="PharmaLens.Expiry.filterBento('expired')">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-label-caps font-label-caps text-error">Expired</span>
+                    <span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">warning</span>
+                </div>
+                <div id="expExpiredCount" class="text-headline-md font-headline-md text-error font-bold">12</div>
+                <div class="text-body-sm font-body-sm text-on-surface-variant mt-1">Action Required</div>
+            </div>
+            <div class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant shadow-sm flex flex-col justify-between cursor-pointer hover:border-secondary transition-colors" onclick="PharmaLens.Expiry.filterBento('30d')">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-label-caps font-label-caps text-on-tertiary-container">Exp. 30D</span>
+                    <span class="material-symbols-outlined text-on-tertiary-container" style="font-variation-settings: 'FILL' 1;">error</span>
+                </div>
+                <div id="exp30Count" class="text-headline-md font-headline-md text-on-tertiary-container font-bold">45</div>
+                <div class="text-body-sm font-body-sm text-on-surface-variant mt-1">High Risk Items</div>
+            </div>
+            <div class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant shadow-sm flex flex-col justify-between cursor-pointer hover:border-secondary transition-colors" onclick="PharmaLens.Expiry.filterBento('60d')">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-label-caps font-label-caps text-secondary">Exp. 60D</span>
+                    <span class="material-symbols-outlined text-secondary">schedule</span>
+                </div>
+                <div id="exp60Count" class="text-headline-md font-headline-md text-secondary font-bold">89</div>
+                <div class="text-body-sm font-body-sm text-on-surface-variant mt-1">Review Soon</div>
+            </div>
+            <div class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant shadow-sm flex flex-col justify-between cursor-pointer hover:border-outline transition-colors" onclick="PharmaLens.Expiry.filterBento('all')">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-label-caps font-label-caps text-on-surface-variant">All Upcoming</span>
+                    <span class="material-symbols-outlined text-on-surface-variant">calendar_month</span>
+                </div>
+                <div id="expAllCount" class="text-headline-md font-headline-md text-on-surface font-bold">156</div>
+                <div class="text-body-sm font-body-sm text-on-surface-variant mt-1">Upcoming</div>
+            </div>
+        </div>
+
+        <!-- Warning List -->
+        <h3 class="text-headline-md font-headline-md mb-4">Critical Inventory Risks</h3>
+        <div class="bento-grid" id="risksGrid">
+            <!-- Card 1 -->
+            <div class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm p-6 relative overflow-hidden group risk-card" data-risk="expired">
+                <div class="absolute top-0 right-0 w-16 h-16 bg-error/10 rounded-bl-full flex items-start justify-end p-2">
+                    <span class="material-symbols-outlined text-error text-sm">priority_high</span>
+                </div>
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h4 class="text-body-lg font-body-lg font-bold text-on-surface">Amoxicillin 500mg</h4>
+                        <p class="text-body-sm font-body-sm text-on-surface-variant">Batch: #AX-8902</p>
+                    </div>
+                    <div class="bg-error text-on-error px-3 py-1 rounded-full flex flex-col items-center justify-center text-white">
+                        <span class="text-label-caps font-label-caps font-bold text-[10px]">EXPIRED</span>
+                        <span class="text-[9px] uppercase font-bold tracking-wider">-2 Days</span>
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <div class="flex justify-between text-body-sm font-body-sm mb-1">
+                        <span class="text-on-surface-variant">Current Stock</span>
+                        <span class="font-data-mono text-data-mono">150 Units</span>
+                    </div>
+                    <div class="w-full bg-surface-container h-1 rounded-full">
+                        <div class="bg-error h-1 rounded-full w-full"></div>
+                    </div>
+                    <p class="text-body-sm font-body-sm text-error mt-2 font-medium">Estimated Loss: ₹12,500.00</p>
+                </div>
+                <div class="flex gap-2">
+                    <button class="flex-1 bg-[#0F172A] text-white py-2 rounded-lg text-body-sm font-body-sm font-medium hover:bg-[#1e293b] transition-colors" onclick="takeAction(this, 'Marked Damaged & Removed')">Mark Damaged</button>
+                    <button class="flex-1 border border-outline-variant text-on-surface py-2 rounded-lg text-body-sm font-body-sm font-medium hover:bg-surface-container-low transition-colors" onclick="takeAction(this, 'Returned to Vendor (RTV)')">Vendor RTV</button>
+                </div>
+            </div>
+            <!-- Card 2 -->
+            <div class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm p-6 relative overflow-hidden risk-card" data-risk="30d">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h4 class="text-body-lg font-body-lg font-bold text-on-surface">Lisinopril 10mg</h4>
+                        <p class="text-body-sm font-body-sm text-on-surface-variant">Batch: #LS-441B</p>
+                    </div>
+                    <div class="bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full flex flex-col items-center justify-center border border-secondary/20">
+                        <span class="text-body-sm font-body-sm font-bold">14</span>
+                        <span class="text-[10px] uppercase font-bold tracking-wider">Days</span>
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <div class="flex justify-between text-body-sm font-body-sm mb-1">
+                        <span class="text-on-surface-variant">Current Stock</span>
+                        <span class="font-data-mono text-data-mono">320 Units</span>
+                    </div>
+                    <div class="w-full bg-surface-container h-1 rounded-full">
+                        <div class="bg-[#F59E0B] h-1 rounded-full w-[80%]"></div>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button class="flex-1 bg-secondary text-white py-2 rounded-lg text-body-sm font-body-sm font-medium hover:bg-secondary/90 transition-colors" onclick="takeAction(this, '20% Discount Applied')">Apply 20% Discount</button>
+                </div>
+            </div>
+            <!-- Card 3 -->
+            <div class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm p-6 relative overflow-hidden risk-card" data-risk="60d">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h4 class="text-body-lg font-body-lg font-bold text-on-surface">Omeprazole 20mg</h4>
+                        <p class="text-body-sm font-body-sm text-on-surface-variant">Batch: #OM-992C</p>
+                    </div>
+                    <div class="bg-surface-container-highest text-on-surface px-3 py-1 rounded-full flex flex-col items-center justify-center">
+                        <span class="text-body-sm font-body-sm font-bold">28</span>
+                        <span class="text-[10px] uppercase font-bold tracking-wider">Days</span>
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <div class="flex justify-between text-body-sm font-body-sm mb-1">
+                        <span class="text-on-surface-variant">Current Stock</span>
+                        <span class="font-data-mono text-data-mono">85 Units</span>
+                    </div>
+                    <div class="w-full bg-surface-container h-1 rounded-full">
+                        <div class="bg-secondary h-1 rounded-full w-[40%]"></div>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button class="flex-1 border border-outline-variant text-on-surface py-2 rounded-lg text-body-sm font-body-sm font-medium hover:bg-surface-container-low transition-colors" onclick="takeAction(this, 'Alert Configured')">Setup Alert</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- BottomNavBar (Mobile) -->
+    <nav class="lg:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-16 px-2 bg-surface border-t border-outline-variant shadow-sm rounded-t-xl pb-safe">
+        <a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-high transition-colors p-2 rounded-lg" href="index.html">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span class="text-[10px] font-label-caps mt-1">Dashboard</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-high transition-colors p-2 rounded-lg" href="medicines.html">
+            <span class="material-symbols-outlined">medication</span>
+            <span class="text-[10px] font-label-caps mt-1">Medicines</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-secondary bg-secondary-container rounded-full px-4 py-1 active:scale-90 duration-150" href="expiry.html">
+            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">event_busy</span>
+            <span class="text-[10px] font-label-caps mt-1 font-bold">Expiry</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-high transition-colors p-2 rounded-lg" href="sales.html">
+            <span class="material-symbols-outlined">payments</span>
+            <span class="text-[10px] font-label-caps mt-1">Sales</span>
+        </a>
+    </nav>
+
+    <!-- Mock Data & Expiry Management Controller Scripts -->
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/expiry.js"></script>
+</body>
+</html>

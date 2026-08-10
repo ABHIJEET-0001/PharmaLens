@@ -87,7 +87,7 @@ window.PharmaLens = window.PharmaLens || {};
 
         if (filtered.length === 0) {
             elements.feed.innerHTML = `
-                <div class="py-16 text-center text-on-surface-variant bg-white border border-outline-variant rounded-xl flex flex-col items-center justify-center">
+                <div class="py-16 text-center text-on-surface-variant bg-surface-container-lowest dark:bg-slate-900/50 border border-outline-variant rounded-xl flex flex-col items-center justify-center">
                     <span class="material-symbols-outlined text-outline text-4xl mb-1">notifications_off</span>
                     <p class="text-body-sm font-semibold">No alerts in this category.</p>
                 </div>
@@ -144,7 +144,7 @@ window.PharmaLens = window.PharmaLens || {};
             itemDiv.id = `alert-card-${alert.id}`;
             
             itemDiv.innerHTML = `
-                <div class="flex gap-4 items-start md:items-center w-full">
+                <div class="flex gap-4 items-start md:items-center flex-1">
                     <div class="w-10 h-10 rounded-full ${iconClass} flex-shrink-0 flex items-center justify-center mt-1 md:mt-0">
                         <span class="material-symbols-outlined">${icon}</span>
                     </div>
