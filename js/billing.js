@@ -11,6 +11,9 @@ window.PharmaLens = window.PharmaLens || {};
     let cart = [];
     let paymentMethod = "Cash";
     let billingSearchQuery = "";
+    let simulatedBarcodeTimer = null;
+    let prescriptionOcrTimers = [];
+    let extractedPrescriptionItems = [];
 
     // Cache elements
     let elements = {
@@ -23,7 +26,22 @@ window.PharmaLens = window.PharmaLens || {};
         invoiceDetails: null,
         invoiceItems: null,
         invoicePaymentMode: null,
-        invoiceTotal: null
+        invoiceTotal: null,
+        
+        // New interactive scanner nodes
+        barcodeModal: null,
+        barcodeStatus: null,
+        barcodeFlash: null,
+        presModal: null,
+        presUploadZone: null,
+        presOcrPanel: null,
+        presProgressBar: null,
+        presProgressPct: null,
+        presLogs: null,
+        presResultsPanel: null,
+        presItemsList: null,
+        btnImportPres: null,
+        presFileInput: null
     };
 
     /**
@@ -50,6 +68,21 @@ window.PharmaLens = window.PharmaLens || {};
         elements.invoiceItems = document.getElementById("invoiceItems");
         elements.invoicePaymentMode = document.getElementById("invoicePaymentMode");
         elements.invoiceTotal = document.getElementById("invoiceTotal");
+
+        // Cache Scanner modals
+        elements.barcodeModal = document.getElementById("barcodeScannerModal");
+        elements.barcodeStatus = document.getElementById("barcodeScannerStatus");
+        elements.barcodeFlash = document.getElementById("barcodeSuccessFlash");
+        elements.presModal = document.getElementById("prescriptionModal");
+        elements.presUploadZone = document.getElementById("presUploadZone");
+        elements.presOcrPanel = document.getElementById("presOcrPanel");
+        elements.presProgressBar = document.getElementById("presProgressBar");
+        elements.presProgressPct = document.getElementById("presProgressPct");
+        elements.presLogs = document.getElementById("presLogs");
+        elements.presResultsPanel = document.getElementById("presResultsPanel");
+        elements.presItemsList = document.getElementById("presItemsList");
+        elements.btnImportPres = document.getElementById("btnImportPrescription");
+        elements.presFileInput = document.getElementById("presFileInput");
     }
 
     /**
@@ -116,7 +149,6 @@ window.PharmaLens = window.PharmaLens || {};
             const card = document.createElement("div");
             card.className = `bg-surface-container-lowest border border-outline-variant rounded-xl p-3 flex flex-col relative group active:scale-[0.98] transition-all duration-150 cursor-pointer hover:border-secondary ${isOOS ? 'opacity-55 cursor-not-allowed' : ''}`;
             
-            // Add click listener safely
             if (!isOOS) {
                 card.addEventListener("click", () => addToCart(med.id));
             }
@@ -145,7 +177,7 @@ window.PharmaLens = window.PharmaLens || {};
     /**
      * Appends an item to cart and triggers validations
      */
-    function addToCart(medId) {
+    function addToCart(medId, bypassToast = false) {
         const store = window.PharmaLens.Data ? window.PharmaLens.Data.Store : window.pharmaStore;
         if (!store) return;
 
@@ -177,12 +209,14 @@ window.PharmaLens = window.PharmaLens || {};
             });
         }
 
-        if (toast) toast(`Added ${med.name} to cart.`, "success");
+        if (!bypassToast && toast) {
+            toast(`Added ${med.name} to cart.`, "success");
+        }
         renderCart();
     }
 
     /**
-     * Renders cart rows using optimization fragment
+     * Renders cart rows
      */
     function renderCart() {
         if (!elements.cartList) return;
@@ -229,7 +263,7 @@ window.PharmaLens = window.PharmaLens || {};
                 </div>
                 <div class="w-20 text-right flex items-center justify-between">
                     <span class="text-data-mono font-bold text-on-surface pl-2">₹${itemTotal.toFixed(2)}</span>
-                    <button class="text-error hover:opacity-80 ml-2" onclick="PharmaLens.Billing.removeFromCart(${index})">
+                    <button class="text-error hover:opacity-80 ml-2 cursor-pointer" onclick="PharmaLens.Billing.removeFromCart(${index})">
                         <span class="material-symbols-outlined text-[18px]">delete</span>
                     </button>
                 </div>
@@ -244,7 +278,7 @@ window.PharmaLens = window.PharmaLens || {};
     }
 
     /**
-     * Changes cart item quantites defensively
+     * Changes cart item quantites
      */
     function changeQty(index, delta) {
         const item = cart[index];
@@ -305,9 +339,9 @@ window.PharmaLens = window.PharmaLens || {};
         const buttons = document.querySelectorAll(".payment-method");
         buttons.forEach(btn => {
             if (btn.textContent.includes(method)) {
-                btn.className = "py-2 border border-secondary text-secondary rounded-lg text-body-sm font-semibold bg-secondary/5 hover:bg-secondary-container hover:text-on-secondary-container transition-colors flex items-center justify-center gap-1 payment-method active-pm";
+                btn.className = "py-2 border border-secondary text-secondary rounded-lg text-body-sm font-semibold bg-secondary/5 hover:bg-secondary-container hover:text-on-secondary-container transition-colors flex items-center justify-center gap-1 payment-method active-pm cursor-pointer";
             } else {
-                btn.className = "py-2 border border-outline-variant text-on-surface-variant rounded-lg text-body-sm hover:border-secondary hover:text-secondary transition-colors flex items-center justify-center gap-1 payment-method";
+                btn.className = "py-2 border border-outline-variant text-on-surface-variant rounded-lg text-body-sm hover:border-secondary hover:text-secondary transition-colors flex items-center justify-center gap-1 payment-method cursor-pointer";
             }
         });
     }
@@ -332,8 +366,7 @@ window.PharmaLens = window.PharmaLens || {};
             subtotal += item.price * item.quantity;
         });
 
-        const discount = 0; // Configurable discount rates
-        
+        const discount = 0;
         const sale = store.addSale(cart, subtotal, discount, paymentMethod);
         
         openInvoice(sale);
@@ -383,6 +416,236 @@ window.PharmaLens = window.PharmaLens || {};
         }
     }
 
+    // ==========================================
+    // NEW BARCODE CAMERA SCANNER CONTROLLER
+    // ==========================================
+
+    function openBarcodeScanner() {
+        if (elements.barcodeModal) {
+            elements.barcodeModal.classList.remove("hidden");
+        }
+        if (elements.barcodeStatus) {
+            elements.barcodeStatus.textContent = "Align barcode packaging under laser guide...";
+        }
+        if (elements.barcodeFlash) {
+            elements.barcodeFlash.classList.add("opacity-0");
+        }
+    }
+
+    function closeBarcodeScanner() {
+        if (elements.barcodeModal) {
+            elements.barcodeModal.classList.add("hidden");
+        }
+        clearTimeout(simulatedBarcodeTimer);
+    }
+
+    function triggerBarcodeSimulate() {
+        if (!elements.barcodeStatus) return;
+
+        elements.barcodeStatus.textContent = "Focusing camera viewfinder lenses...";
+        
+        simulatedBarcodeTimer = setTimeout(() => {
+            elements.barcodeStatus.textContent = "Acquiring barcode border contrast...";
+            
+            simulatedBarcodeTimer = setTimeout(() => {
+                elements.barcodeStatus.textContent = "Decoding EAN-13 signature details...";
+                
+                simulatedBarcodeTimer = setTimeout(() => {
+                    // Match found: Let's pick Paracetamol (MED-2)
+                    const store = window.PharmaLens.Data ? window.PharmaLens.Data.Store : window.pharmaStore;
+                    const paracetamol = store ? store.medicines.find(m => m.id === "MED-2") : null;
+                    const name = paracetamol ? paracetamol.name : "Paracetamol 500mg";
+                    const medId = paracetamol ? paracetamol.id : "MED-2";
+
+                    elements.barcodeStatus.innerHTML = `SKU resolved: <span class="text-emerald-400 font-bold">${name}</span>`;
+                    
+                    // Flash screen green
+                    if (elements.barcodeFlash) {
+                        elements.barcodeFlash.classList.remove("opacity-0");
+                        elements.barcodeFlash.classList.add("opacity-100");
+                    }
+
+                    simulatedBarcodeTimer = setTimeout(() => {
+                        addToCart(medId);
+                        closeBarcodeScanner();
+                        
+                        const app = window.PharmaLens.App;
+                        if (app) app.showToast(`Scanned & added ${name} to bill.`, "success");
+                    }, 600);
+                }, 1000);
+            }, 800);
+        }, 700);
+    }
+
+
+    // ==========================================
+    // NEW PRESCRIPTION AI PROCESSING CONTROLLER
+    // ==========================================
+
+    function openPrescriptionScanner() {
+        if (elements.presModal) {
+            elements.presModal.classList.remove("hidden");
+        }
+        // Reset state
+        if (elements.presUploadZone) elements.presUploadZone.classList.remove("hidden");
+        if (elements.presOcrPanel) elements.presOcrPanel.classList.add("hidden");
+        if (elements.presResultsPanel) elements.presResultsPanel.classList.add("hidden");
+        if (elements.btnImportPres) {
+            elements.btnImportPres.disabled = true;
+            elements.btnImportPres.className = "py-2.5 px-6 bg-emerald-600/40 text-slate-400 rounded-lg font-semibold text-xs disabled:pointer-events-none cursor-not-allowed";
+        }
+        if (elements.presFileInput) elements.presFileInput.value = "";
+        prescriptionOcrTimers.forEach(clearTimeout);
+        prescriptionOcrTimers = [];
+        extractedPrescriptionItems = [];
+    }
+
+    function closePrescriptionScanner() {
+        if (elements.presModal) {
+            elements.presModal.classList.add("hidden");
+        }
+        prescriptionOcrTimers.forEach(clearTimeout);
+        prescriptionOcrTimers = [];
+    }
+
+    function handlePrescriptionUpload(event) {
+        if (!event.target.files || !event.target.files[0]) return;
+
+        // Hide upload panel & show active scanner
+        if (elements.presUploadZone) elements.presUploadZone.classList.add("hidden");
+        if (elements.presOcrPanel) {
+            elements.presOcrPanel.classList.remove("hidden");
+            elements.presProgressBar.style.width = "0%";
+            elements.presProgressPct.textContent = "0%";
+            elements.presLogs.innerHTML = "";
+        }
+
+        // Define simulated prescription parsing logs
+        const logSequence = [
+            "Initializing Clinical OCR Engine... OK",
+            "Reading uploaded document bitmap grids...",
+            "Running perspective line segmentation...",
+            "Analyzing physician handwriting contours...",
+            "Running NER drug extraction model...",
+            "[NER] Identified match: 'Paracetamol 500mg' (Conf: 94%)",
+            "[NER] Identified match: 'Cetirizine 10mg' (Conf: 88%)",
+            "Validating catalog availability & current inventory stock...",
+            "[STOCK] Paracetamol 500mg: 450 units available (MED-2)",
+            "[STOCK] Cetirizine 10mg: 85 units available (MED-4)",
+            "Formatting items for cart import... Done",
+            "Prescription processed successfully."
+        ];
+
+        const totalSteps = logSequence.length;
+        const totalDuration = 3800; // 3.8 seconds scanning time
+
+        logSequence.forEach((logText, idx) => {
+            const delay = (idx / totalSteps) * 3200;
+            const timer = setTimeout(() => {
+                // Write terminal log
+                const logRow = document.createElement("div");
+                logRow.className = "flex items-start gap-1 font-mono leading-relaxed";
+                
+                let colorClass = "text-emerald-400";
+                let prefix = "•";
+
+                if (logText.includes("OK") || logText.includes("successfully") || logText.includes("Done")) {
+                    colorClass = "text-emerald-300 font-bold";
+                    prefix = "[OK]";
+                } else if (logText.includes("match:") || logText.includes("available")) {
+                    colorClass = "text-yellow-300";
+                    prefix = "[DAT]";
+                } else {
+                    colorClass = "text-slate-400";
+                    prefix = "[RUN]";
+                }
+
+                logRow.innerHTML = `<span class="text-slate-600">${prefix}</span> <span class="${colorClass}">${logText}</span>`;
+                if (elements.presLogs) {
+                    elements.presLogs.appendChild(logRow);
+                    elements.presLogs.scrollTop = elements.presLogs.scrollHeight;
+                }
+
+                // Progress Bar sync
+                const progress = Math.min(Math.floor(((idx + 1) / totalSteps) * 100), 100);
+                if (elements.presProgressBar) elements.presProgressBar.style.width = `${progress}%`;
+                if (elements.presProgressPct) elements.presProgressPct.textContent = `${progress}%`;
+            }, delay);
+            prescriptionOcrTimers.push(timer);
+        });
+
+        // OCR Scan Done
+        const finishTimer = setTimeout(() => {
+            if (elements.presOcrPanel) elements.presOcrPanel.classList.add("hidden");
+            if (elements.presResultsPanel) {
+                elements.presResultsPanel.classList.remove("hidden");
+                renderPrescriptionItemsList();
+            }
+            if (elements.btnImportPres) {
+                elements.btnImportPres.disabled = false;
+                elements.btnImportPres.className = "py-2.5 px-6 bg-emerald-600 text-white rounded-lg font-semibold text-xs hover:bg-emerald-700 transition-colors flex items-center justify-center gap-1 cursor-pointer";
+            }
+        }, totalDuration);
+        prescriptionOcrTimers.push(finishTimer);
+    }
+
+    /**
+     * Renders extracted prescription drugs table inside modal
+     */
+    function renderPrescriptionItemsList() {
+        if (!elements.presItemsList) return;
+        elements.presItemsList.innerHTML = "";
+
+        // Extracting Paracetamol (MED-2) and Cetirizine (MED-4)
+        extractedPrescriptionItems = [
+            { id: "MED-2", name: "Paracetamol 500mg", quantity: 2, confidence: 94, isAvailable: true },
+            { id: "MED-4", name: "Cetirizine 10mg", quantity: 1, confidence: 88, isAvailable: true }
+        ];
+
+        const fragment = document.createDocumentFragment();
+
+        extractedPrescriptionItems.forEach(item => {
+            const row = document.createElement("div");
+            row.className = "flex items-center justify-between p-3 text-xs bg-slate-900/40 hover:bg-slate-900/60 transition-colors";
+            
+            row.innerHTML = `
+                <div class="flex-1 min-w-0">
+                    <h5 class="font-semibold text-slate-200 truncate">${item.name}</h5>
+                    <div class="flex items-center gap-2 mt-0.5 text-slate-500 font-mono text-[10px]">
+                        <span>QTY: <strong class="text-slate-300 font-bold">${item.quantity} strips</strong></span>
+                        <span>•</span>
+                        <span class="text-emerald-500/80 font-bold">${item.confidence}% Match Conf</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-mono uppercase bg-emerald-950 text-emerald-400 px-2 py-0.5 rounded border border-emerald-900">In Stock</span>
+                </div>
+            `;
+            fragment.appendChild(row);
+        });
+
+        elements.presItemsList.appendChild(fragment);
+    }
+
+    /**
+     * Imports the extracted items directly to POS checkout cart
+     */
+    function confirmPrescriptionImport() {
+        if (extractedPrescriptionItems.length === 0) return;
+
+        extractedPrescriptionItems.forEach(item => {
+            for (let q = 0; q < item.quantity; q++) {
+                addToCart(item.id, true); // Bypass individual alerts
+            }
+        });
+
+        closePrescriptionScanner();
+
+        const app = window.PharmaLens.App;
+        if (app) app.showToast("Prescription items imported to bill successfully.", "success");
+    }
+
+
     // Export public endpoints
     namespace.changeQty = changeQty;
     namespace.removeFromCart = removeFromCart;
@@ -390,6 +653,15 @@ window.PharmaLens = window.PharmaLens || {};
     namespace.selectPaymentMethod = selectPaymentMethod;
     namespace.generateBill = generateBill;
     namespace.closeInvoice = closeInvoice;
+
+    // Export scanner hooks
+    namespace.openBarcodeScanner = openBarcodeScanner;
+    namespace.closeBarcodeScanner = closeBarcodeScanner;
+    namespace.triggerBarcodeSimulate = triggerBarcodeSimulate;
+    namespace.openPrescriptionScanner = openPrescriptionScanner;
+    namespace.closePrescriptionScanner = closePrescriptionScanner;
+    namespace.handlePrescriptionUpload = handlePrescriptionUpload;
+    namespace.confirmPrescriptionImport = confirmPrescriptionImport;
 
     // Run initialization
     document.addEventListener("DOMContentLoaded", init);
