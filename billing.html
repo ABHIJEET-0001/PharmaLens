@@ -191,17 +191,23 @@
     <!-- Main Content Canvas -->
     <main class="flex-1 w-full lg:ml-sidebar-width pt-20 p-container-padding pb-64 overflow-y-auto h-[calc(100vh-64px)] flex flex-col gap-4">
         <!-- Search & Filter -->
-        <div class="relative w-full z-10 flex gap-2">
+        <div class="relative w-full z-10 flex flex-col sm:flex-row gap-3">
             <div class="relative flex-1 group">
                 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-secondary transition-colors">search</span>
-                <input id="searchInput" class="w-full h-12 pl-10 pr-12 rounded-lg border border-outline-variant bg-surface-container-lowest focus:border-secondary focus:ring-1 focus:ring-secondary/10 outline-none transition-all text-body-md font-body-md placeholder:text-outline placeholder:font-body-sm shadow-sm" placeholder="Search Medicine Name or Scan Barcode..." type="text" oninput="searchPOS()"/>
-                <button class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-primary transition-colors" onclick="alert('Barcode Scanner initialized... Point at medicine packaging.')">
+                <input id="searchInput" class="w-full h-12 pl-10 pr-12 rounded-lg border border-outline-variant bg-surface-container-lowest focus:border-secondary focus:ring-1 focus:ring-secondary/10 outline-none transition-all text-body-md font-body-md placeholder:text-outline placeholder:font-body-sm shadow-sm" placeholder="Search Medicine Name or Scan Barcode..." type="text"/>
+                <button class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-primary transition-colors cursor-pointer" onclick="PharmaLens.Billing.openBarcodeScanner()" title="Scan Medicine Barcode">
                     <span class="material-symbols-outlined">barcode_scanner</span>
                 </button>
             </div>
-            <button class="w-12 h-12 flex-shrink-0 bg-surface-container-lowest border border-outline-variant rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors shadow-sm">
-                <span class="material-symbols-outlined">tune</span>
-            </button>
+            <div class="flex gap-2">
+                <button class="h-12 px-4 bg-surface-container-lowest border border-outline-variant rounded-lg flex items-center justify-center gap-2 text-on-surface-variant hover:bg-surface-container transition-colors shadow-sm cursor-pointer" onclick="PharmaLens.Billing.openPrescriptionScanner()" title="Upload & Scan Prescription (AI OCR)">
+                    <span class="material-symbols-outlined text-[20px] text-secondary">description</span>
+                    <span class="text-xs font-semibold uppercase tracking-wider hidden sm:inline">Scan Prescription</span>
+                </button>
+                <button class="w-12 h-12 flex-shrink-0 bg-surface-container-lowest border border-outline-variant rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors shadow-sm cursor-pointer">
+                    <span class="material-symbols-outlined">tune</span>
+                </button>
+            </div>
         </div>
 
         <!-- Product Grid (Scrollable) -->
@@ -376,6 +382,136 @@
                 </button>
                 <button class="py-2.5 bg-primary text-on-primary rounded-lg font-semibold text-body-sm hover:opacity-90 transition-opacity cursor-pointer" onclick="PharmaLens.Billing.closeInvoice()">
                     Close &amp; Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barcode Scanner Modal Simulation -->
+    <div id="barcodeScannerModal" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl w-full max-w-md p-6 flex flex-col gap-4 shadow-2xl text-slate-100">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                <h3 class="text-body-lg font-bold flex items-center gap-2 text-sky-400">
+                    <span class="material-symbols-outlined animate-pulse text-sky-400">photo_camera</span> Barcode Scanner Camera
+                </h3>
+                <button class="p-1 hover:bg-slate-800 rounded-md cursor-pointer text-slate-400 hover:text-white" onclick="PharmaLens.Billing.closeBarcodeScanner()">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            
+            <!-- Scanning viewport -->
+            <div class="relative w-full h-56 bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex items-center justify-center">
+                <!-- Viewfinder border corner brackets -->
+                <div class="absolute inset-4 border border-white/5 pointer-events-none flex flex-col justify-between z-10">
+                    <div class="flex justify-between">
+                        <div class="w-3 h-3 border-t-2 border-l-2 border-sky-400/50"></div>
+                        <div class="w-3 h-3 border-t-2 border-r-2 border-sky-400/50"></div>
+                    </div>
+                    <div class="flex justify-between">
+                        <div class="w-3 h-3 border-b-2 border-l-2 border-sky-400/50"></div>
+                        <div class="w-3 h-3 border-b-2 border-r-2 border-sky-400/50"></div>
+                    </div>
+                </div>
+                
+                <!-- Simulated camera screen -->
+                <div class="flex flex-col items-center gap-3 select-none text-slate-500" id="barcodeScanViewport">
+                    <span class="material-symbols-outlined text-5xl text-slate-600 animate-pulse">barcode</span>
+                    <span class="text-xs font-mono">ALIGN BARCODE IN VIEWPORT</span>
+                </div>
+                
+                <!-- Red Scanning Line -->
+                <div id="barcodeLaser" class="absolute left-0 w-full h-0.5 bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)] pointer-events-none animate-bounce" style="top: 20%; animation-duration: 2s;"></div>
+                
+                <!-- Scan Success Flash Overlay -->
+                <div id="barcodeSuccessFlash" class="absolute inset-0 bg-emerald-500/20 backdrop-blur-sm flex items-center justify-center opacity-0 transition-opacity duration-300 pointer-events-none">
+                    <span class="material-symbols-outlined text-5xl text-emerald-400 bg-emerald-950/80 p-4 rounded-full border border-emerald-500/30">check_circle</span>
+                </div>
+            </div>
+            
+            <!-- Telemetry details -->
+            <div class="bg-black/40 border border-slate-800 rounded-lg p-3 font-mono text-[11px] text-slate-400 space-y-1">
+                <div class="flex justify-between"><span>CAMERA STATE:</span><span class="text-sky-400 font-bold">READY (Active)</span></div>
+                <div class="flex justify-between"><span>DEVICE:</span><span>Webcam Front (04f2:b6d0)</span></div>
+                <div class="flex justify-between"><span>DECODER:</span><span>EAN-13 / UPC-A / CODE-128</span></div>
+                <div class="flex justify-between"><span>STATUS:</span><span id="barcodeScannerStatus">Scanning for SKU labels...</span></div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-3 pt-2">
+                <button class="py-2.5 border border-slate-800 text-slate-300 rounded-lg font-semibold text-xs hover:bg-slate-800 transition-colors cursor-pointer" onclick="PharmaLens.Billing.closeBarcodeScanner()">
+                    Cancel
+                </button>
+                <button class="py-2.5 bg-sky-500 text-white rounded-lg font-semibold text-xs hover:bg-sky-600 transition-colors flex items-center justify-center gap-1 cursor-pointer" onclick="PharmaLens.Billing.triggerBarcodeSimulate()">
+                    <span class="material-symbols-outlined text-sm">qr_code_2</span> Simulate Scan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prescription Scan Modal Simulation -->
+    <div id="prescriptionModal" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl w-full max-w-lg p-6 flex flex-col gap-4 shadow-2xl text-slate-100">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                <h3 class="text-body-lg font-bold flex items-center gap-2 text-emerald-400">
+                    <span class="material-symbols-outlined text-emerald-400">clinical_notes</span> AI Prescription Processing
+                </h3>
+                <button class="p-1 hover:bg-slate-800 rounded-md cursor-pointer text-slate-400 hover:text-white" onclick="PharmaLens.Billing.closePrescriptionScanner()">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            
+            <!-- Content canvas -->
+            <div class="space-y-4">
+                <!-- Drag Drop Upload Area -->
+                <div id="presUploadZone" class="border border-dashed border-slate-800 rounded-xl p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:border-emerald-500/50 hover:bg-slate-900/30 transition-all gap-2" onclick="document.getElementById('presFileInput').click()">
+                    <input type="file" id="presFileInput" class="hidden" accept="image/*,.pdf" onchange="PharmaLens.Billing.handlePrescriptionUpload(event)"/>
+                    <span class="material-symbols-outlined text-4xl text-slate-500" id="presUploadIcon">cloud_upload</span>
+                    <div id="presUploadText">
+                        <p class="text-sm font-semibold text-slate-300">Upload prescription document image</p>
+                        <p class="text-xs text-slate-500 mt-1">Drag and drop or click to choose file (JPG, PNG, PDF)</p>
+                    </div>
+                </div>
+                
+                <!-- OCR Processing HUD Panel -->
+                <div id="presOcrPanel" class="space-y-3 hidden">
+                    <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+                        <span class="flex items-center gap-1 text-emerald-400">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> AI RECOGNIZER ACTIVE
+                       </span>
+                        <span id="presProgressPct">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                        <div id="presProgressBar" class="h-full bg-emerald-500 w-0 transition-all duration-200"></div>
+                    </div>
+                    <!-- mini terminal logger -->
+                    <div class="bg-black/60 border border-slate-800 rounded-lg p-2.5 h-24 font-mono text-[10px] text-emerald-400 overflow-y-auto scrollbar-hide flex flex-col gap-1" id="presLogs">
+                        <!-- Logs written here -->
+                    </div>
+                </div>
+                
+                <!-- Extracted Results Area -->
+                <div id="presResultsPanel" class="space-y-3 hidden">
+                    <h4 class="text-xs font-mono text-slate-400 uppercase tracking-wider">Extracted Clinical Entities</h4>
+                    
+                    <div class="border border-slate-800 rounded-xl divide-y divide-slate-800 overflow-hidden max-h-[160px] overflow-y-auto" id="presItemsList">
+                        <!-- Extracted items row injected here -->
+                    </div>
+                    
+                    <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-3 flex items-start gap-2.5">
+                       <span class="material-symbols-outlined text-emerald-400 text-sm mt-0.5">verified</span>
+                       <p class="text-[11px] text-emerald-300 leading-normal">
+                           PharmaLens AI matches handwritten doctor scripts with your active catalog database automatically. Please double check quantities before confirming.
+                       </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Bottom Controls -->
+            <div class="flex justify-end gap-3 pt-2 border-t border-slate-800">
+                <button class="py-2.5 px-4 border border-slate-800 text-slate-300 rounded-lg font-semibold text-xs hover:bg-slate-800 transition-colors cursor-pointer" onclick="PharmaLens.Billing.closePrescriptionScanner()">
+                    Close
+                </button>
+                <button id="btnImportPrescription" class="py-2.5 px-6 bg-emerald-600 text-white rounded-lg font-semibold text-xs hover:bg-emerald-700 disabled:opacity-50 disabled:pointer-events-none transition-colors flex items-center justify-center gap-1 cursor-pointer" disabled onclick="PharmaLens.Billing.confirmPrescriptionImport()">
+                    Import items to cart <span class="material-symbols-outlined text-sm">shopping_cart</span>
                 </button>
             </div>
         </div>
